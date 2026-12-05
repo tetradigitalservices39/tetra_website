@@ -105,3 +105,66 @@ model Lead {
   @@index([status])
   @@index([createdAt])
 }
+
+// ============================================================================
+// Stock + sales portal (admin only)
+// ============================================================================
+
+// One account bought from a supplier (Prime / Netflix / Hotstar …).
+// The password is stored encrypted (AES-256-GCM, key = STOCK_SECRET).
+model StockAccount {
+  id             String   @id @default(cuid())
+  service        String   // prime | netflix | youtube | hotstar | zee5 | sony | other
+  loginId        String
+  passwordEnc    String   @default("")
+  note           String   @default("")
+  // How many TV / Mobile users this account can take.
+  tvSlots        Int      @default(3)
+  mobileSlots    Int      @default(3)
+  // Slots already used before this portal (imported from the old sheet).
+  legacyTvUsed   Int      @default(0)
+  legacyMobileUsed Int    @default(0)
+  status         String   @default("ACTIVE") // ACTIVE | LOCKED | PERSONAL_SOLD | DISABLED
+  validTill      DateTime?
+  boughtOn       DateTime?
+  costRupees     Int?
+  supplier       String   @default("")
+  sales          Sale[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([service, status])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  phone     String   @unique // digits with country code, e.g. 919876543210
+  name      String   @default("")
+  lang      String   @default("H") // H = Hinglish, E = English
+  note      String   @default("")
+  sales     Sale[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Sale {
+  id           String        @id @default(cuid())
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  accountId    String?
+  account      StockAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  service      String
+  plan         String        // e.g. "1 Year (1 Device)"
+  months       Int
+  slotType     String        @default("TV") // TV | MOBILE | FULL
+  amountRupees Int           @default(0)
+  soldOn       DateTime      @default(now())
+  expiresOn    DateTime
+  status       String        @default("ACTIVE") // ACTIVE | REPLACED | CANCELLED
+  deliveredAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([accountId, status])
+  @@index([expiresOn])
+}
