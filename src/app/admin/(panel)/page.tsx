@@ -3,6 +3,7 @@ import { AlertTriangle, MessageCircle, Package, PlusCircle, Send, Users } from "
 import { prisma } from "@/lib/prisma";
 import { SERVICES, fmtDate, renewalMessage, serviceName, usage, waLink } from "@/lib/stock";
 import { Button } from "@/components/ui/button";
+import { WaLink } from "@/components/admin/WaLink";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function AdminHome() {
   const ago30 = new Date(now.getTime() - 30 * 86400000);
   const paid = { status: { not: "CANCELLED" }, amountRupees: { gt: 0 } };
 
-  const [monthAgg, todayAgg, newLeads, todayLeads, pending, renew, expiredRecent, leads, accounts] = await Promise.all([
+  const [monthAgg, todayAgg, newLeads, todayLeads, pending, renew, expiredRecent, leads, accounts, msgToday, msgWeek] = await Promise.all([
     prisma.sale.aggregate({ where: { ...paid, soldOn: { gte: month } }, _sum: { amountRupees: true }, _count: true }),
     prisma.sale.aggregate({ where: { ...paid, soldOn: { gte: day } }, _sum: { amountRupees: true }, _count: true }),
     prisma.lead.count({ where: { status: "NEW" } }),
@@ -37,6 +38,8 @@ export default async function AdminHome() {
       where: { status: "ACTIVE" },
       include: { sales: { select: { slotType: true, status: true, expiresOn: true } } },
     }),
+    prisma.messageLog.count({ where: { createdAt: { gte: day } } }),
+    prisma.messageLog.count({ where: { createdAt: { gte: new Date(day.getTime() - 6 * 86400000) } } }),
   ]);
 
   const stock = SERVICES.map((s) => {
@@ -58,11 +61,12 @@ export default async function AdminHome() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Aaj ki sale" value={`₹${todayAgg._sum.amountRupees ?? 0}`} sub={`${todayAgg._count} order`} href="/admin/sales" />
         <Stat label="Is mahine" value={`₹${monthAgg._sum.amountRupees ?? 0}`} sub={`${monthAgg._count} order`} href="/admin/sales" />
         <Stat label="Naye leads" value={String(newLeads)} sub={`aaj ${todayLeads}`} href="/admin/leads" accent={newLeads > 0} />
         <Stat label="Bheja nahi" value={String(pending)} sub="delivery baaki" href="/admin/sales?v=pending" warn={pending > 0} />
+        <Stat label="Aaj message khole" value={String(msgToday)} sub={`7 din me ${msgWeek} · Logs dekho`} href="/admin/logs" className="col-span-2 lg:col-span-1" />
       </div>
 
       <div className="grid grid-cols-4 gap-2 md:hidden">
@@ -88,9 +92,9 @@ export default async function AdminHome() {
                     </p>
                   </div>
                   <Button asChild variant="whatsapp" size="sm" className="h-9 shrink-0">
-                    <a target="_blank" rel="noreferrer" href={waLink(s.customer.phone, renewalMessage({ lang: s.customer.lang, name: s.customer.name, service: s.service, expiresOn: s.expiresOn }))}>
+                    <WaLink kind="renew-manual" phone={s.customer.phone} refId={s.id} href={waLink(s.customer.phone, renewalMessage({ lang: s.customer.lang, name: s.customer.name, service: s.service, expiresOn: s.expiresOn }))}>
                       <MessageCircle className="h-4 w-4" /> Msg
-                    </a>
+                    </WaLink>
                   </Button>
                 </Row>
               );
@@ -138,11 +142,11 @@ export default async function AdminHome() {
   );
 }
 
-function Stat({ label, value, sub, href, accent, warn }: { label: string; value: string; sub: string; href: string; accent?: boolean; warn?: boolean }) {
+function Stat({ label, value, sub, href, accent, warn, className = "" }: { label: string; value: string; sub: string; href: string; accent?: boolean; warn?: boolean; className?: string }) {
   return (
     <Link
       href={href}
-      className={`rounded-2xl border bg-card p-4 shadow-sm transition hover:shadow-md ${warn ? "border-amber-400/60" : accent ? "border-brand-500/40" : "border-border"}`}
+      className={`${className} rounded-2xl border bg-card p-4 shadow-sm transition hover:shadow-md ${warn ? "border-amber-400/60" : accent ? "border-brand-500/40" : "border-border"}`}
     >
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</p>

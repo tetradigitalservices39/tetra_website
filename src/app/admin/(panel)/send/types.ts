@@ -1,4 +1,6 @@
-export type QueueKind = "leads" | "followup" | "renew" | "expired";
+export type QueueKind = "leads" | "followup" | "renew" | "expired" | "winback";
+/** Template set: website leads and WhatsApp-chat leads get different first lines. */
+export type TemplateKey = QueueKind | "leadsChat";
 
 export interface QueueItem {
   id: string;
@@ -9,11 +11,13 @@ export interface QueueItem {
   /** Values for the template placeholders. */
   vars: Record<string, string>;
   lang: "H" | "E";
+  /** Which default template to use (chat leads differ from website leads). */
+  tpl: TemplateKey;
 }
 
 export const PLACEHOLDERS = ["{naam}", "{chahiye}", "{plan}", "{date}", "{code}"] as const;
 
-export const DEFAULT_TEMPLATES: Record<QueueKind, { H: string; E: string }> = {
+export const DEFAULT_TEMPLATES: Record<TemplateKey, { H: string; E: string }> = {
   leads: {
     H:
       "Hi {naam} 👋 Tetra Digital Services se message hai.\n" +
@@ -24,6 +28,18 @@ export const DEFAULT_TEMPLATES: Record<QueueKind, { H: string; E: string }> = {
       "Hi {naam} 👋 This is Tetra Digital Services.\n" +
       "You checked *{chahiye}* on our website.\n\n" +
       "🎁 You get *10% OFF* on your first order (code *{code}*).\n" +
+      "Which plan would you like? I'll send the details 😊",
+  },
+  leadsChat: {
+    H:
+      "Hi 👋 Tetra Digital Services se message hai.\n" +
+      "Aapne pehle *{chahiye}* ke baare me poocha tha.\n\n" +
+      "🎁 Abhi pehle order par *10% OFF* chal raha hai (code *{code}*).\n" +
+      "Kaunsa plan chahiye? Main details bhej deta hu 😊",
+    E:
+      "Hi 👋 This is Tetra Digital Services.\n" +
+      "You had asked us about *{chahiye}* earlier.\n\n" +
+      "🎁 Right now you get *10% OFF* on your first order (code *{code}*).\n" +
       "Which plan would you like? I'll send the details 😊",
   },
   followup: {
@@ -55,6 +71,18 @@ export const DEFAULT_TEMPLATES: Record<QueueKind, { H: string; E: string }> = {
       "Hi {naam} 👋 Your *{plan}* plan expired on *{date}* ⏰\n" +
       "Renew today and start watching again ✅\n" +
       "Just reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️",
+  },
+  winback: {
+    H:
+      "Hi {naam} 👋 Tetra Digital Services se.\n" +
+      "Aapka *{plan}* plan *{date}* ko khatam ho gaya tha.\n\n" +
+      "🎁 Purane customers ke liye abhi special price chal raha hai.\n" +
+      "Phir se shuru karna hai? Bas *RENEW* likh kar bhejo 👇\n\n*TETRA DIGITAL SERVICES* ❤️",
+    E:
+      "Hi {naam} 👋 Tetra Digital Services here.\n" +
+      "Your *{plan}* plan ended on *{date}*.\n\n" +
+      "🎁 We have a special price for returning customers right now.\n" +
+      "Want to start again? Just reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️",
   },
 };
 

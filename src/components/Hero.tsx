@@ -13,9 +13,7 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
       {/* Orbiting brand rings + aurora gradient */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-aurora" />
-        <div className="hidden sm:block">
-          <ConcentricRings />
-        </div>
+        <ConcentricRings />
       </div>
 
       <div className="container flex flex-col items-center pb-10 pt-10 text-center sm:pb-12 sm:pt-28">

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { CategoryCarousel3D } from "./CategoryCarousel3D";
 import { ProductCard } from "./ProductCard";
 import { cn, discountPercent } from "@/lib/utils";
 import type { Category, Product } from "@/lib/types";
@@ -18,8 +17,8 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 /**
- * Client-side explorer that wires the draggable 3D category ring to a
- * filterable product grid. Receives fully-resolved data from the server page.
+ * Client-side catalog: search, sort and category chips over the product grid.
+ * Receives fully-resolved data from the server page.
  */
 export function StorefrontExplorer({
   categories,
@@ -63,22 +62,6 @@ export function StorefrontExplorer({
 
   return (
     <>
-      {/* 3D category ring */}
-      <section id="categories" className="container hidden scroll-mt-20 py-16 md:block">
-        <SectionHeading
-          eyebrow="Browse by category"
-          title="Spin the ring, pick your vibe"
-          subtitle="Drag the carousel or use the arrows to explore each category in 3D."
-        />
-        <div className="mt-10">
-          <CategoryCarousel3D
-            categories={categories}
-            activeSlug={activeSlug === "all" ? undefined : activeSlug}
-            onSelect={(slug) => setActiveSlug(slug)}
-          />
-        </div>
-      </section>
-
       {/* Catalog with quick filters */}
       <section id="catalog" className="container scroll-mt-16 py-8 sm:py-12">
         <SectionHeading
@@ -126,8 +109,8 @@ export function StorefrontExplorer({
           </div>
         </div>
 
-        {/* Category chips (horizontal-scroll on mobile) */}
-        <div className="-mx-6 mt-4 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+        {/* Category chips (horizontal-scroll on mobile); nav "Categories" links land here */}
+        <div id="categories" className="-mx-6 mt-4 flex scroll-mt-24 snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           <FilterChip
             label="All"
             active={activeSlug === "all"}

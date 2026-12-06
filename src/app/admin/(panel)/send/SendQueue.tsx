@@ -35,7 +35,7 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
   // The server drops opened items on refresh; `done` keeps the queue stable until then.
   const queue = useMemo(() => items.filter((i) => !done.includes(i.id) && !skipped.includes(i.id)), [items, done, skipped]);
   const current = queue[0];
-  const message = (i: QueueItem) => fillTemplate(custom ?? DEFAULT_TEMPLATES[kind][i.lang], i.vars);
+  const message = (i: QueueItem) => fillTemplate(custom ?? DEFAULT_TEMPLATES[i.tpl][i.lang], i.vars);
 
   const opened = (i: QueueItem) => {
     setDone((d) => [...d, i.id]);
@@ -43,7 +43,7 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
     setToday(n);
     localStorage.setItem(todayKey(), String(n));
     startTransition(() => {
-      markOpened(kind, i.id);
+      markOpened(kind, i.id, i.phone);
     });
   };
 
@@ -177,10 +177,12 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
             )}
           </div>
           {editing ? (
-            <TemplateEditor initial={custom ?? DEFAULT_TEMPLATES[kind].H} onSave={saveTemplate} onReset={resetTemplate} />
+            <TemplateEditor initial={custom ?? DEFAULT_TEMPLATES[current?.tpl ?? kind].H} onSave={saveTemplate} onReset={resetTemplate} />
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">
-              {custom ? "Aapka apna text use ho raha hai (sab ke liye)." : "Default text: customer ki language (Hindi/English) ke hisaab se."}
+              {custom
+                ? "Aapka apna text use ho raha hai (is list me sab ke liye)."
+                : "Default text: customer ki language ke hisaab se. Chat wale leads aur website wale leads ka text alag hai."}
             </p>
           )}
         </div>

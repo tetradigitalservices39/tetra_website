@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { fmtDate, planLabel, renewalMessage, waLink } from "@/lib/stock";
 import { Button } from "@/components/ui/button";
+import { WaLink } from "@/components/admin/WaLink";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function SalesPage({ searchParams }: { searchParams: { v?: 
               <span className="flex-1 text-xs">{statusLabel(s)}</span>
               {v.startsWith("renew") && (
                 <Button asChild variant="whatsapp" size="sm" className="h-9">
-                  <a target="_blank" rel="noreferrer" href={renewHref(s)}>💬 Renewal</a>
+                  <WaLink kind="renew-manual" phone={s.customer.phone} refId={s.id} href={renewHref(s)}>💬 Renewal</WaLink>
                 </Button>
               )}
               <Button asChild variant="outline" size="sm" className="h-9">
@@ -101,7 +102,7 @@ export default async function SalesPage({ searchParams }: { searchParams: { v?: 
                   <td className="pr-3 text-xs">{statusLabel(s)}</td>
                   <td className="whitespace-nowrap pr-4 text-right text-xs">
                     {v.startsWith("renew") && (
-                      <a className="mr-3 font-medium text-emerald-700 underline" target="_blank" rel="noreferrer" href={renewHref(s)}>💬 Renewal msg</a>
+                      <WaLink className="mr-3 font-medium text-emerald-700 underline" kind="renew-manual" phone={s.customer.phone} refId={s.id} href={renewHref(s)}>💬 Renewal msg</WaLink>
                     )}
                     <Link href={`/admin/sales/${s.id}`} className="font-medium underline">Kholo</Link>
                   </td>

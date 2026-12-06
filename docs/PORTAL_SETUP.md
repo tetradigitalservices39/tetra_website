@@ -12,7 +12,8 @@ Phone par neeche tab bar hai (Home · Nayi sale · Stock · Sales · Bhejo · Le
 | `/admin/stock` 📦 Stock | Har service ke accounts aur kitne TV/Mobile slot khaali hain. Google Sheet se seedha paste, slots aur status badlo. |
 | `/admin/sales` 📋 Sales | Recent sales, **7 din / 30 din me expiry** (renewal message ek tap me), aur jo bheja nahi. Is mahine ki kamai bhi. |
 | `/admin/leads` 👥 Leads | Website par jisne bhi number diya (10% OFF popup ya cart). **WhatsApp** button se 10% OFF wala message likha hua khulta hai. Status: Naye / Baat hui / Customer bane / Chhod diya. Excel (CSV) download. |
-| `/admin/send` 📨 Message bhejo | Leads aur renewal walon ko **ek-ek karke** message. Ek tap → us number ki WhatsApp chat khulti hai, message likha hua → aap Send dabao → wapas aao, agla number tayyar. 4 list: Naye leads, Follow-up (3+ din pehle message gaya), Renewal (7 din me khatam), Expire ho gaye (30 din). Text "Badlo" se apna bhi likh sakte ho. |
+| `/admin/send` 📨 Message bhejo | Leads aur customers ko **ek-ek karke** message. Ek tap → us number ki WhatsApp chat khulti hai, message likha hua → aap Send dabao → wapas aao, agla number tayyar. 5 list: Naye leads (website wale pehle, phir purani WhatsApp chat wale AI score ke hisaab se; Prime/Netflix/... filter), Follow-up (3+ din pehle message gaya), Renewal (7 din me khatam), Expire ho gaye (30 din), Purane customer (30+ din pehle khatam, mahine me ek baar). Text "Badlo" se apna bhi likh sakte ho. |
+| `/admin/logs` 📊 Message logs | Admin panel se kitni WhatsApp chats kholi gayi: aaj, 7 din, 30 din, total, roz ka chart, kis list se kitne, aur sabse naye numbers. |
 | `/admin/products` 🛍️ Products | Website ke plans: price, MRP, naam, badge badlo, hide/show karo, naya product add karo. |
 
 ## Phone se kaise use kare

@@ -24,24 +24,22 @@ interface RingDef {
   dir: 1 | -1;
 }
 
+// Seconds per full turn: quick enough that the motion is clearly visible.
 const DESKTOP: RingDef[] = [
-  { r: 150, n: 3, dur: 50, dir: 1 },
-  { r: 240, n: 4, dur: 62, dir: -1 },
-  { r: 330, n: 5, dur: 76, dir: 1 },
-  { r: 420, n: 5, dur: 92, dir: -1 },
-  { r: 510, n: 5, dur: 110, dir: 1 },
-  { r: 600, n: 6, dur: 128, dir: -1 },
-  { r: 690, n: 6, dur: 148, dir: 1 },
+  { r: 150, n: 3, dur: 24, dir: 1 },
+  { r: 240, n: 4, dur: 30, dir: -1 },
+  { r: 330, n: 5, dur: 36, dir: 1 },
+  { r: 420, n: 5, dur: 42, dir: -1 },
+  { r: 510, n: 5, dur: 50, dir: 1 },
+  { r: 600, n: 6, dur: 58, dir: -1 },
+  { r: 690, n: 6, dur: 66, dir: 1 },
 ];
 
 const MOBILE: RingDef[] = [
-  { r: 130, n: 3, dur: 45, dir: 1 },
-  { r: 195, n: 4, dur: 56, dir: -1 },
-  { r: 260, n: 5, dur: 70, dir: 1 },
-  { r: 330, n: 5, dur: 86, dir: -1 },
-  { r: 400, n: 5, dur: 102, dir: 1 },
-  { r: 475, n: 6, dur: 118, dir: -1 },
-  { r: 550, n: 6, dur: 136, dir: 1 },
+  { r: 175, n: 4, dur: 26, dir: 1 },
+  { r: 245, n: 5, dur: 32, dir: -1 },
+  { r: 315, n: 6, dur: 40, dir: 1 },
+  { r: 385, n: 6, dur: 48, dir: -1 },
 ];
 
 const allLogos = products.map((p) => ({ slug: p.slug, name: p.name, id: p.id }));
@@ -85,23 +83,34 @@ export function ConcentricRings() {
   if (!mounted) return null;
 
   const rings = buildRings(mobile ? MOBILE : DESKTOP);
-  const tile = mobile ? 40 : 50;
+  const tile = mobile ? 34 : 50;
   const maskGrad = mobile
-    ? "radial-gradient(ellipse 75% 44% at 50% 40%, transparent 0%, transparent 35%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0.6) 75%, black 100%)"
+    ? "radial-gradient(ellipse 70% 42% at 50% 42%, transparent 0%, transparent 45%, rgba(0,0,0,0.25) 62%, rgba(0,0,0,0.55) 80%, rgba(0,0,0,0.7) 100%)"
     : "radial-gradient(ellipse 48% 48% at 50% 42%, transparent 0%, transparent 30%, rgba(0,0,0,0.12) 50%, rgba(0,0,0,0.55) 72%, black 100%)";
 
   return (
     <div
-      className="absolute inset-0 overflow-hidden"
+      className={`absolute inset-0 overflow-hidden${mobile ? " pointer-events-none opacity-80" : ""}`}
       aria-hidden="true"
       style={{ maskImage: maskGrad, WebkitMaskImage: maskGrad }}
     >
       <style>{`
         @keyframes orbit{to{transform:rotate(1turn)}}
+        @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+        @keyframes ring-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+        @keyframes drift-a{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8%,6%) scale(1.15)}}
+        @keyframes drift-b{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-10%,-4%) scale(.95)}}
+        .ring-orbit,.logo-counter{animation-name:orbit;animation-timing-function:linear;animation-iteration-count:infinite;animation-duration:var(--dur)}
+        /* Reduce motion: keep the background moving, just slower. */
         @media(prefers-reduced-motion:reduce){
-          .ring-orbit,.logo-counter{animation-play-state:paused!important}
+          .ring-orbit,.logo-counter{animation-duration:calc(var(--dur) * 2.5)}
+          .logo-bob{animation:none}
         }
       `}</style>
+
+      {/* Two soft colour blobs drifting behind the rings */}
+      <div className="keep-motion absolute -left-[10%] -top-[20%] h-[70%] w-[60%] rounded-full bg-brand-400/20 blur-3xl" style={{ animation: "drift-a 14s ease-in-out infinite" }} />
+      <div className="keep-motion absolute -right-[10%] top-[5%] h-[60%] w-[50%] rounded-full bg-violetx-500/20 blur-3xl" style={{ animation: "drift-b 17s ease-in-out infinite" }} />
 
       <div className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
         {rings.map((ring, ri) => {
@@ -109,23 +118,25 @@ export function ConcentricRings() {
           return (
             <div key={ri}>
               <div
-                className="absolute left-1/2 top-1/2 rounded-full border border-foreground/[0.04]"
+                className="keep-motion absolute left-1/2 top-1/2 rounded-full border border-brand-400/25"
                 style={{
                   width: ring.r * 2,
                   height: ring.r * 2,
                   marginLeft: -ring.r,
                   marginTop: -ring.r,
+                  animation: `ring-pulse ${4 + ri * 0.7}s ease-in-out ${ri * 0.4}s infinite`,
                 }}
               />
 
               <div
-                className="ring-orbit absolute left-1/2 top-1/2"
+                className="keep-motion ring-orbit absolute left-1/2 top-1/2"
                 style={{
                   width: ring.r * 2,
                   height: ring.r * 2,
                   marginLeft: -ring.r,
                   marginTop: -ring.r,
-                  animation: `orbit ${ring.dur}s linear infinite${ring.dir === -1 ? " reverse" : ""}`,
+                  ["--dur" as string]: `${ring.dur}s`,
+                  animationDirection: ring.dir === -1 ? "reverse" : "normal",
                   animationPlayState: paused ? "paused" : "running",
                   willChange: "transform",
                 }}
@@ -161,13 +172,18 @@ export function ConcentricRings() {
                       }}
                     >
                       <div
-                        className="logo-counter h-full w-full"
+                        className="keep-motion logo-counter h-full w-full"
                         style={{
-                          animation: `orbit ${ring.dur}s linear infinite${ring.dir === 1 ? " reverse" : ""}`,
+                          ["--dur" as string]: `${ring.dur}s`,
+                          animationDirection: ring.dir === 1 ? "reverse" : "normal",
                           animationPlayState: paused ? "paused" : "running",
                           willChange: "transform",
                         }}
                       >
+                        <div
+                          className="keep-motion logo-bob h-full w-full"
+                          style={{ animation: `bob ${3 + ((li + ri) % 3) * 0.6}s ease-in-out ${((li * 0.37 + ri * 0.21) % 1.5).toFixed(2)}s infinite` }}
+                        >
                         <button
                           onClick={() => handleClick(logo.slug)}
                           className="group/logo relative block h-full w-full"
@@ -185,6 +201,7 @@ export function ConcentricRings() {
                             </div>
                           )}
                         </button>
+                        </div>
                       </div>
                     </div>
                   );

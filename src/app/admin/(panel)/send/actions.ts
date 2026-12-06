@@ -8,7 +8,7 @@ import type { QueueKind } from "./types";
  * Called when the admin taps "WhatsApp kholo" in the queue. It only records
  * that the chat was opened; the message itself is sent by the admin, by hand.
  */
-export async function markOpened(kind: QueueKind, id: string) {
+export async function markOpened(kind: QueueKind, id: string, phone: string) {
   const now = new Date();
   if (kind === "leads" || kind === "followup") {
     await prisma.lead.updateMany({
@@ -20,7 +20,9 @@ export async function markOpened(kind: QueueKind, id: string) {
     await prisma.sale.update({ where: { id }, data: { remindedAt: now } });
     revalidatePath("/admin/sales");
   }
+  await prisma.messageLog.create({ data: { phone, kind, refId: id } });
   revalidatePath("/admin");
+  revalidatePath("/admin/logs");
 }
 
 /** Lead said no / wrong number: take it out of every queue. */

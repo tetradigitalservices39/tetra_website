@@ -132,11 +132,11 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Honor reduced-motion for the animated background and tickers. */
+/* Honor reduced-motion, except the hero background (.keep-motion), which slows down instead. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *:not(.keep-motion),
+  *:not(.keep-motion)::before,
+  *:not(.keep-motion)::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

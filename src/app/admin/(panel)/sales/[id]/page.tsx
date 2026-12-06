@@ -50,7 +50,7 @@ export default async function SalePage({ params, searchParams }: { params: { id:
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
-          {acc ? <DeliveryBox phone={sale.customer.phone} initial={msg} /> : <p>Is sale ka account hata diya gaya hai.</p>}
+          {acc ? <DeliveryBox phone={sale.customer.phone} initial={msg} refId={sale.id} /> : <p>Is sale ka account hata diya gaya hai.</p>}
           <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:flex-wrap sm:items-center">
             {!sale.deliveredAt && sale.status === "ACTIVE" && (
               <form action={markDelivered}>

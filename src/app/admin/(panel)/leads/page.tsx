@@ -7,6 +7,7 @@ import { setLeadStatus, saveLeadNote } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { WaLink } from "@/components/admin/WaLink";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +24,17 @@ const SOURCE: Record<string, string> = {
   cart: "Cart",
   "return-visit": "Wapas aaya",
   "quickstart-popup": "Popup",
+  "whatsapp-chat": "WhatsApp chat",
+  "never-replied": "Reply nahi kiya",
 };
+const CHAT_SOURCES = ["whatsapp-chat", "never-replied"];
 
-function offerMessage(interest: string) {
-  const what = interest ? interest.split(", ")[0] : "subscription";
+function offerMessage(interest: string, source: string) {
+  const fromChat = CHAT_SOURCES.includes(source);
+  const what = interest ? interest.split(", ")[0] : fromChat ? "OTT subscription" : "subscription";
   return (
     `Hi 👋 Tetra Digital Services se message hai.\n` +
-    `Aapne website par *${what}* dekha tha.\n\n` +
+    (fromChat ? `Aapne pehle *${what}* ke baare me poocha tha.\n\n` : `Aapne website par *${what}* dekha tha.\n\n`) +
     `🎁 Aapke pehle order par *${OFFER_PERCENT}% OFF* hai (code *${OFFER_CODE}*).\n` +
     `Kaunsa plan chahiye? Main details bhej deta hu 😊`
   );
@@ -58,7 +63,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: { t?: 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">👥 Leads</h1>
-          <p className="text-sm text-muted-foreground">Website par jisne bhi number diya, sab yahan. WhatsApp button se {OFFER_PERCENT}% OFF wala message khulega, Send aap dabao.</p>
+          <p className="text-sm text-muted-foreground">Website par jisne number diya aur purani WhatsApp chats wale leads, sab yahan. WhatsApp button se {OFFER_PERCENT}% OFF wala message khulega, Send aap dabao.</p>
         </div>
         <div className="flex gap-2">
         <Button asChild variant="whatsapp" size="sm">
@@ -111,14 +116,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: { t?: 
                     {l.name && <p className="text-sm">{l.name}</p>}
                     <div className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
                       <span className="rounded-full bg-muted px-2 py-0.5">{SOURCE[l.source] ?? l.source}</span>
+                      {l.tag && <span className="rounded-full bg-muted px-2 py-0.5">{l.tag}</span>}
+                      {l.score > 0 && <span className="rounded-full bg-brand-500/10 px-2 py-0.5 text-brand-200">score {l.score}</span>}
                       {l.visits > 1 && <span className="rounded-full bg-muted px-2 py-0.5">{l.visits} baar aaya</span>}
                       {isCustomer && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300">Customer</span>}
                     </div>
                   </div>
                   <Button asChild variant="whatsapp" size="sm" className="h-10 shrink-0 px-3">
-                    <a href={waLink("91" + l.phone, offerMessage(l.interest))} target="_blank" rel="noreferrer">
+                    <WaLink kind="lead-manual" phone={"91" + l.phone} refId={l.id} href={waLink("91" + l.phone, offerMessage(l.interest, l.source))}>
                       <MessageCircle className="h-4 w-4" /> WhatsApp
-                    </a>
+                    </WaLink>
                   </Button>
                 </div>
                 {l.interest && (

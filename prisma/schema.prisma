@@ -101,12 +101,28 @@ model Lead {
   visits        Int      @default(1)
   lastSeenAt    DateTime @default(now())
   note          String   @default("")
+  score         Int      @default(0)  // AI chance 0-100 from the chat analysis (higher = message first)
+  tag           String   @default("") // WhatsApp label code from the analysis, e.g. PRL, NFL, NRP
   contactedAt   DateTime? // last time a WhatsApp message was opened for this lead
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([status])
   @@index([createdAt])
+  @@index([status, score])
+}
+
+// Every WhatsApp chat opened from the admin (queue, leads, renewals, delivery).
+// The admin sends the message by hand; this records that the chat was opened.
+model MessageLog {
+  id        String   @id @default(cuid())
+  phone     String   // digits with country code
+  kind      String   // leads | followup | renew | expired | winback | delivery | lead-manual | renew-manual
+  refId     String?  // Lead.id or Sale.id
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
 }
 
 // ============================================================================
