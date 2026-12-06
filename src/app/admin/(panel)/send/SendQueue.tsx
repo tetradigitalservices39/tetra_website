@@ -1,49 +1,66 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { MessageCircle, SkipForward, Undo2, UserX, PartyPopper, Pencil } from "lucide-react";
+import { MessageCircle, SkipForward, Undo2, UserX, PartyPopper, Pencil, Timer, Ban } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { dropLead, markOpened } from "./actions";
-import { DEFAULT_TEMPLATES, PLACEHOLDERS, fillTemplate, type QueueItem, type QueueKind } from "./types";
+import { PLACEHOLDERS, fillTemplate, pickTemplate, type QueueItem, type QueueKind } from "./types";
+import type { SafetyState } from "@/lib/wa-safety";
 
-const SOFT_LIMIT = 40;
+function fmtWait(sec: number) {
+  return sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec}s`;
+}
 
-function todayKey() {
-  const d = new Date();
-  return `tetra-sent-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function fmtUntil(ms: number) {
+  return new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
 function waUrl(phone: string, text: string) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
-export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[] }) {
+export function SendQueue({ kind, items, safety }: { kind: QueueKind; items: QueueItem[]; safety: SafetyState }) {
   const tplKey = `tetra-tpl-${kind}`;
   const [custom, setCustom] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [done, setDone] = useState<string[]>([]); // opened in this sitting, newest last
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [today, setToday] = useState(0);
+  const [used, setUsed] = useState(safety.used);
+  const [lastAt, setLastAt] = useState(safety.lastAt);
+  const [now, setNow] = useState(() => Date.now());
   const [, startTransition] = useTransition();
 
   useEffect(() => {
     setCustom(localStorage.getItem(tplKey));
-    setToday(Number(localStorage.getItem(todayKey()) ?? 0));
   }, [tplKey]);
+
+  // Tick every second for the wait timer.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
 
   // The server drops opened items on refresh; `done` keeps the queue stable until then.
   const queue = useMemo(() => items.filter((i) => !done.includes(i.id) && !skipped.includes(i.id)), [items, done, skipped]);
   const current = queue[0];
-  const message = (i: QueueItem) => fillTemplate(custom ?? DEFAULT_TEMPLATES[i.tpl][i.lang], i.vars);
+  // Timer, daily limit and pause only for new numbers; old chats open freely.
+  const isNew = Boolean(current?.isNew);
+  const paused = isNew && safety.pausedUntil > now;
+  const limitHit = isNew && used >= safety.limit;
+  const wait = isNew ? Math.max(0, Math.ceil((lastAt + safety.gapSeconds * 1000 - now) / 1000)) : 0;
+  const blocked = paused || limitHit || wait > 0;
+  const message = (i: QueueItem) => fillTemplate(custom ?? pickTemplate(i.tpl, i.lang, i.phone), i.vars);
 
   const opened = (i: QueueItem) => {
     setDone((d) => [...d, i.id]);
-    const n = today + 1;
-    setToday(n);
-    localStorage.setItem(todayKey(), String(n));
+    if (i.isNew) {
+      setUsed((n) => n + 1);
+      setLastAt(Date.now());
+    }
     startTransition(() => {
-      markOpened(kind, i.id, i.phone);
+      markOpened(kind, i.id, i.phone, i.isNew);
     });
   };
 
@@ -70,7 +87,9 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
           <span>
             <b>{done.length}</b> khole · <b>{queue.length}</b> baaki
           </span>
-          <span className="text-muted-foreground">Aaj total: {today}</span>
+          <span className={cn("text-muted-foreground", used >= safety.limit && "font-semibold text-red-600")}>
+            Naye numbers aaj: {used}/{safety.limit}
+          </span>
         </div>
         {items.length > 0 && (
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -81,12 +100,15 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
           </div>
         )}
 
-        {today >= SOFT_LIMIT && (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-            ⚠️ Aaj {today} message ho gaye. Ek din me bahut saare naye numbers ko message karne se WhatsApp number block kar sakta hai.
-            Thoda break lo, baaki kal bhejo.
+        {paused ? (
+          <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
+            ⛔ Ye naya number hai (pehle kabhi chat nahi hui). Naye numbers ko message {fmtUntil(safety.pausedUntil)} tak band hai. Skip karke purani chat wale bhejo.
           </p>
-        )}
+        ) : limitHit ? (
+          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+            ✋ Naye numbers ki aaj ki limit ({safety.limit}) poori. Purani chat wale bhej sakte ho, naye kal.
+          </p>
+        ) : null}
 
         {current ? (
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
@@ -105,12 +127,28 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
               {message(current)}
             </div>
 
-            <Button asChild variant="whatsapp" size="lg" className="mt-4 h-14 w-full text-base">
-              <a href={waUrl(current.phone, message(current))} target="_blank" rel="noreferrer" onClick={() => opened(current)}>
-                <MessageCircle className="h-5 w-5" /> WhatsApp kholo
-              </a>
-            </Button>
-            <p className="mt-2 text-center text-xs text-muted-foreground">Chat khulegi → Send dabao → yahan wapas aao, agla tayyar hoga.</p>
+            {blocked ? (
+              <Button variant="outline" size="lg" className="mt-4 h-14 w-full text-base" disabled>
+                {paused ? (
+                  <><Ban className="h-5 w-5" /> Abhi band hai</>
+                ) : limitHit ? (
+                  <><Ban className="h-5 w-5" /> Aaj ki limit poori</>
+                ) : (
+                  <><Timer className="h-5 w-5" /> Agla {fmtWait(wait)} me</>
+                )}
+              </Button>
+            ) : (
+              <Button asChild variant="whatsapp" size="lg" className="mt-4 h-14 w-full text-base">
+                <a href={waUrl(current.phone, message(current))} target="_blank" rel="noreferrer" onClick={() => opened(current)}>
+                  <MessageCircle className="h-5 w-5" /> WhatsApp kholo
+                </a>
+              </Button>
+            )}
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {wait > 0 && !paused && !limitHit
+                ? `Naye number ke beech ${safety.gapSeconds / 60} min ka gap, taaki WhatsApp number restrict na kare.`
+                : "Chat khulegi → Send dabao → yahan wapas aao, agla tayyar hoga."}
+            </p>
 
             <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border pt-3">
               <Button variant="outline" size="sm" className="h-10" onClick={back} disabled={!done.length && !skipped.length}>
@@ -177,12 +215,12 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
             )}
           </div>
           {editing ? (
-            <TemplateEditor initial={custom ?? DEFAULT_TEMPLATES[current?.tpl ?? kind].H} onSave={saveTemplate} onReset={resetTemplate} />
+            <TemplateEditor initial={custom ?? pickTemplate(current?.tpl ?? kind, "H", current?.phone ?? "")} onSave={saveTemplate} onReset={resetTemplate} />
           ) : (
             <p className="mt-1 text-xs text-muted-foreground">
               {custom
-                ? "Aapka apna text use ho raha hai (is list me sab ke liye)."
-                : "Default text: customer ki language ke hisaab se. Chat wale leads aur website wale leads ka text alag hai."}
+                ? "⚠️ Aapka apna text sab ko same ja raha hai. Sab ko ek jaisa text bhejne par WhatsApp ise spam samajh sakta hai. \"Default wapas\" se alag-alag text chalenge."
+                : "Har list ke 3 alag text bari-bari se jaate hai, customer ki language me. Naye leads ke pehle message me link nahi hota."}
             </p>
           )}
         </div>
@@ -194,6 +232,10 @@ export function SendQueue({ kind, items }: { kind: QueueKind; items: QueueItem[]
             <li>Browser par wapas aao, agla number ready hai.</li>
           </ol>
           <p className="mt-2">Jisko khola, wo lead &quot;Baat hui&quot; me chali jaati hai, dobara line me nahi aayegi.</p>
+          <p className="mt-2">
+            Naye numbers (website wale, jinhone kabhi reply nahi kiya): din me 15, beech me 2 min ka gap. Purani chats aur customers par koi
+            timer nahi.
+          </p>
         </div>
       </div>
     </div>
@@ -222,7 +264,7 @@ function TemplateEditor({ initial, onSave, onReset }: { initial: string; onSave:
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">{"{naam}"} = naam, {"{chahiye}"} = jo dekha, {"{plan}"}/{"{date}"} = plan aur expiry, {"{code}"} = WELCOME10</p>
+      <p className="text-[11px] text-muted-foreground">{"{naam}"} = naam, {"{chahiye}"} = jo dekha, {"{plan}"}/{"{date}"} = plan aur expiry, {"{code}"} = WELCOME10, {"{group}"} = group link</p>
       <div className="flex gap-2">
         <Button size="sm" className="h-9" onClick={() => onSave(v)} disabled={!v.trim()}>
           Save

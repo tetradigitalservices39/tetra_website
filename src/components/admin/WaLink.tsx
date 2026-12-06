@@ -10,15 +10,25 @@ export function WaLink({
   phone,
   refId,
   className,
+  disabled,
   children,
 }: {
   href: string;
-  kind: "lead-manual" | "renew-manual" | "delivery" | "sale";
+  kind: "lead-manual" | "new-lead" | "renew-manual" | "delivery" | "sale";
   phone: string;
   refId?: string;
   className?: string;
+  /** WhatsApp restriction is on: show the button but don't open the chat. */
+  disabled?: boolean;
   children: ReactNode;
 }) {
+  if (disabled) {
+    return (
+      <span className={className} aria-disabled title="WhatsApp restriction: abhi naye chats band hai" style={{ opacity: 0.45, pointerEvents: "none" }}>
+        {children}
+      </span>
+    );
+  }
   return (
     <a
       href={href}

@@ -104,12 +104,14 @@ model Lead {
   score         Int      @default(0)  // AI chance 0-100 from the chat analysis (higher = message first)
   tag           String   @default("") // WhatsApp label code from the analysis, e.g. PRL, NFL, NRP
   contactedAt   DateTime? // last time a WhatsApp message was opened for this lead
+  lastReplyAt   DateTime? // last time this person wrote to us on WhatsApp (from the chat analysis)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([status])
   @@index([createdAt])
   @@index([status, score])
+  @@index([status, lastReplyAt])
 }
 
 // Every WhatsApp chat opened from the admin (queue, leads, renewals, delivery).
@@ -187,4 +189,11 @@ model Sale {
 
   @@index([accountId, status])
   @@index([expiresOn])
+}
+
+// Small key/value settings, e.g. the WhatsApp pause after a restriction.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

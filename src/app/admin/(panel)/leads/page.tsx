@@ -3,6 +3,7 @@ import { Download, MessageCircle, Search, Send } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { fmtDate, waLink } from "@/lib/stock";
 import { OFFER_CODE, OFFER_PERCENT } from "@/lib/offer";
+import { getPausedUntil, isNewLead } from "@/lib/wa-safety";
 import { setLeadStatus, saveLeadNote } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,15 +30,13 @@ const SOURCE: Record<string, string> = {
 };
 const CHAT_SOURCES = ["whatsapp-chat", "never-replied"];
 
+// First message to a lead: short, no link (links to strangers look like spam).
 function offerMessage(interest: string, source: string) {
   const fromChat = CHAT_SOURCES.includes(source);
   const what = interest ? interest.split(", ")[0] : fromChat ? "OTT subscription" : "subscription";
-  return (
-    `Hi 👋 Tetra Digital Services se message hai.\n` +
-    (fromChat ? `Aapne pehle *${what}* ke baare me poocha tha.\n\n` : `Aapne website par *${what}* dekha tha.\n\n`) +
-    `🎁 Aapke pehle order par *${OFFER_PERCENT}% OFF* hai (code *${OFFER_CODE}*).\n` +
-    `Kaunsa plan chahiye? Main details bhej deta hu 😊`
-  );
+  return fromChat
+    ? `Hi 👋 Tetra Digital Services se. Aapne pehle *${what}* ke baare me poocha tha, abhi bhi chahiye? 😊`
+    : `Hi 👋 Tetra Digital Services se. Aapne website par *${what}* dekha tha, abhi bhi chahiye? Pehle order par ${OFFER_PERCENT}% OFF hai (code *${OFFER_CODE}*) 😊`;
 }
 
 export default async function LeadsPage({ searchParams }: { searchParams: { t?: string; q?: string } }) {
@@ -47,9 +46,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: { t?: 
     ...(tab !== "ALL" ? { status: tab } : {}),
     ...(q ? { phone: { contains: q } } : {}),
   };
-  const [leads, counts] = await Promise.all([
+  const [leads, counts, pausedUntil] = await Promise.all([
     prisma.lead.findMany({ where, orderBy: { lastSeenAt: "desc" }, take: 300 }),
     prisma.lead.groupBy({ by: ["status"], _count: true }),
+    getPausedUntil(),
   ]);
   const customers = new Set(
     (await prisma.customer.findMany({ where: { phone: { in: leads.map((l) => "91" + l.phone) } }, select: { phone: true } })).map(
@@ -123,7 +123,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: { t?: 
                     </div>
                   </div>
                   <Button asChild variant="whatsapp" size="sm" className="h-10 shrink-0 px-3">
-                    <WaLink kind="lead-manual" phone={"91" + l.phone} refId={l.id} href={waLink("91" + l.phone, offerMessage(l.interest, l.source))}>
+                    <WaLink kind={isNewLead(l.source) ? "new-lead" : "lead-manual"} phone={"91" + l.phone} refId={l.id} disabled={pausedUntil > 0 && isNewLead(l.source)} href={waLink("91" + l.phone, offerMessage(l.interest, l.source))}>
                       <MessageCircle className="h-4 w-4" /> WhatsApp
                     </WaLink>
                   </Button>

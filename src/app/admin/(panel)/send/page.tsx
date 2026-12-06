@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { fmtDate, planLabel } from "@/lib/stock";
 import { OFFER_CODE } from "@/lib/offer";
 import { cn } from "@/lib/utils";
+import { getSafety, isNewLead } from "@/lib/wa-safety";
+import { Button } from "@/components/ui/button";
+import { pauseLeads, resumeLeads } from "./actions";
 import { SendQueue } from "./SendQueue";
 import type { QueueItem, QueueKind } from "./types";
 
@@ -16,7 +19,7 @@ const TAKE = 300;
 const CHAT_SOURCES = ["whatsapp-chat", "never-replied"];
 
 const TABS: { key: QueueKind; label: string; hint: string }[] = [
-  { key: "leads", label: "🆕 Naye leads", hint: "Jinko abhi tak message nahi gaya. Website wale sabse upar, phir chat wale (AI score ke hisaab se)." },
+  { key: "leads", label: "🆕 Naye leads", hint: "Jinko abhi tak message nahi gaya. Website wale sabse upar, phir jinhone haal me reply kiya tha. Jinhone kabhi reply nahi kiya, wo sabse last." },
   { key: "followup", label: "🔁 Follow-up", hint: "Message 3+ din pehle gaya tha, customer abhi tak nahi bane." },
   { key: "renew", label: "⏰ Renewal (7 din)", hint: "Plan agle 7 din me khatam hoga." },
   { key: "expired", label: "⌛ Expire ho gaye", hint: "Pichhle 30 din me plan khatam hua, renew nahi kiya." },
@@ -50,11 +53,19 @@ function leadWhere(kind: "leads" | "followup", tag: string, now: Date): Prisma.L
 async function loadLeads(kind: "leads" | "followup", tag: string, now: Date): Promise<QueueItem[]> {
   const where = leadWhere(kind, tag, now);
   const order: Prisma.LeadOrderByWithRelationInput[] =
-    kind === "leads" ? [{ score: "desc" }, { createdAt: "desc" }] : [{ contactedAt: "asc" }];
-  // Website leads are fresh: they always come first, then chat leads by AI score.
-  const website = tag && tag !== "website" ? [] : await prisma.lead.findMany({ where: { AND: [where, { source: { notIn: CHAT_SOURCES } }] }, orderBy: kind === "leads" ? { createdAt: "desc" } : order, take: TAKE });
-  const chat = tag === "website" ? [] : await prisma.lead.findMany({ where: { AND: [where, { source: { in: CHAT_SOURCES } }] }, orderBy: order, take: TAKE });
-  const leads = [...website, ...chat].slice(0, TAKE);
+    kind === "leads"
+      ? [{ lastReplyAt: { sort: "desc", nulls: "last" } }, { score: "desc" }, { createdAt: "desc" }]
+      : [{ contactedAt: "asc" }];
+  // Website leads are fresh: they come first. Then chat leads who replied most recently,
+  // and last the people who never replied (most likely to report the message as spam).
+  const [website, chat, never] = await Promise.all([
+    tag && tag !== "website" ? [] : prisma.lead.findMany({ where: { AND: [where, { source: { notIn: CHAT_SOURCES } }] }, orderBy: kind === "leads" ? { createdAt: "desc" } : order, take: TAKE }),
+    tag === "website" || tag === "NRP"
+      ? []
+      : prisma.lead.findMany({ where: { AND: [where, { source: "whatsapp-chat" }] }, orderBy: order, take: TAKE }),
+    tag && tag !== "NRP" ? [] : prisma.lead.findMany({ where: { AND: [where, { source: "never-replied" }] }, orderBy: order, take: TAKE }),
+  ]);
+  const leads = [...website, ...chat, ...never].slice(0, TAKE);
   const customers = new Set(
     (await prisma.customer.findMany({ where: { phone: { in: leads.map((l) => "91" + l.phone) } }, select: { phone: true } })).map(
       (c) => c.phone
@@ -80,6 +91,7 @@ async function loadLeads(kind: "leads" | "followup", tag: string, now: Date): Pr
         vars: { naam: l.name, chahiye: want || (fromChat ? "OTT subscription" : "subscription"), code: OFFER_CODE, plan: want, date: "" },
         lang: "H" as const,
         tpl: kind === "leads" && fromChat ? "leadsChat" : kind,
+        isNew: isNewLead(l.source),
       };
     });
 }
@@ -113,6 +125,7 @@ async function loadSales(kind: "renew" | "expired", now: Date): Promise<QueueIte
         vars: { naam: s.customer.name, plan, date: fmtDate(s.expiresOn), chahiye: plan, code: OFFER_CODE },
         lang: s.customer.lang === "E" ? ("E" as const) : ("H" as const),
         tpl: kind,
+        isNew: false,
       };
     });
 }
@@ -148,6 +161,7 @@ async function loadWinback(now: Date): Promise<QueueItem[]> {
         vars: { naam: c.name, plan, date: fmtDate(s.expiresOn), chahiye: plan, code: OFFER_CODE },
         lang: c.lang === "E" ? ("E" as const) : ("H" as const),
         tpl: "winback" as const,
+        isNew: false,
       },
     ];
   });
@@ -158,22 +172,29 @@ export default async function SendPage({ searchParams }: { searchParams: { list?
   const tag = TAGS.find((t) => t.key === searchParams.tag)?.key ?? "";
   const now = new Date();
   const isLead = kind === "leads" || kind === "followup";
-  const [leadCount, followCount, renew, expired, winback, items] = await Promise.all([
+  const [leadCount, followCount, renew, expired, winback, items, groups, safety] = await Promise.all([
     prisma.lead.count({ where: leadWhere("leads", "", now) }),
     prisma.lead.count({ where: leadWhere("followup", "", now) }),
     loadSales("renew", now),
     loadSales("expired", now),
     loadWinback(now),
     isLead ? loadLeads(kind, tag, now) : Promise.resolve(null),
+    isLead ? prisma.lead.groupBy({ by: ["tag", "source"], where: leadWhere(kind, "", now), _count: { _all: true } }) : Promise.resolve([]),
+    getSafety(now),
   ]);
   const counts: Record<QueueKind, number> = { leads: leadCount, followup: followCount, renew: renew.length, expired: expired.length, winback: winback.length };
   const list = items ?? { renew, expired, winback }[kind as "renew" | "expired" | "winback"];
-  const tagCounts = isLead
-    ? Object.fromEntries(
-        await Promise.all(TAGS.map(async (t) => [t.key, await prisma.lead.count({ where: leadWhere(kind, t.key, now) })] as const))
-      )
-    : {};
+  const tagCounts: Record<string, number> = { "": 0, website: 0 };
+  for (const g of groups) {
+    const n = g._count._all;
+    tagCounts[""] += n;
+    if (!CHAT_SOURCES.includes(g.source)) tagCounts.website += n;
+    else if (g.tag) tagCounts[g.tag] = (tagCounts[g.tag] ?? 0) + n;
+  }
   const tab = TABS.find((t) => t.key === kind)!;
+  const pausedUntil = safety.pausedUntil;
+  const until = (ms: number) =>
+    new Date(ms).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
   return (
     <div className="space-y-5">
@@ -189,6 +210,22 @@ export default async function SendPage({ searchParams }: { searchParams: { list?
           <ScrollText className="h-4 w-4" /> Logs
         </Link>
       </div>
+
+      {pausedUntil ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">
+          <span>
+            ⛔ WhatsApp restriction: <b>naye numbers</b> (website wale, jinhone kabhi reply nahi kiya) ko message <b>{until(pausedUntil)}</b> tak band. Purani chats aur customers ko bhej sakte ho.
+          </span>
+          <form action={resumeLeads}>
+            <Button size="sm" variant="outline" className="h-8">Restriction hat gaya</Button>
+          </form>
+        </div>
+      ) : (
+        <form action={pauseLeads.bind(null, 24)} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+          <span>WhatsApp ne &quot;account restricted&quot; dikhaya? Naye numbers ko message 24 ghante ke liye rok do.</span>
+          <Button size="sm" variant="outline" className="h-8 shrink-0">24 ghante roko</Button>
+        </form>
+      )}
 
       <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {TABS.map((t) => (
@@ -226,7 +263,7 @@ export default async function SendPage({ searchParams }: { searchParams: { list?
         <p className="-mt-2 text-xs text-muted-foreground">Ek baar me {TAKE} dikhte hai. Ye ho jaaye to page refresh karo, agle aa jayenge.</p>
       )}
 
-      <SendQueue key={`${kind}-${tag}`} kind={kind} items={list} />
+      <SendQueue key={`${kind}-${tag}`} kind={kind} items={list} safety={safety} />
     </div>
   );
 }

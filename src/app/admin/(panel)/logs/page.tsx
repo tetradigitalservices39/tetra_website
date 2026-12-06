@@ -9,7 +9,8 @@ const DAY = 86400000;
 const PAGE = 100;
 
 const KIND: Record<string, { label: string; color: string }> = {
-  leads: { label: "Naya lead", color: "bg-sky-500" },
+  leads: { label: "Lead (purani chat)", color: "bg-sky-500" },
+  "new-lead": { label: "Naya number", color: "bg-rose-500" },
   followup: { label: "Follow-up", color: "bg-indigo-500" },
   renew: { label: "Renewal", color: "bg-amber-500" },
   expired: { label: "Expire hua", color: "bg-orange-600" },

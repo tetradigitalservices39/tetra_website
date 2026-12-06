@@ -1,4 +1,5 @@
 // Stock + sales helpers shared by the admin pages (server-only).
+import { groupLine } from "./offer";
 import { prisma } from "@/lib/prisma";
 
 export const SERVICES = [
@@ -129,6 +130,8 @@ export function deliveryMessage(o: {
       `⚠️ Please don't change the password or share these details.`,
       `Any issue? Just message us here 🙏`,
       ``,
+      groupLine("E"),
+      ``,
       `*TETRA DIGITAL SERVICES* ❤️`,
     ].filter((l): l is string => l !== null).join("\n");
   }
@@ -145,6 +148,8 @@ export function deliveryMessage(o: {
     `⚠️ Password change mat karna aur ye details kisi ko share mat karna.`,
     `Koi bhi dikkat ho toh isi number par message karo 🙏`,
     ``,
+    groupLine("H"),
+    ``,
     `*TETRA DIGITAL SERVICES* ❤️`,
   ].filter((l): l is string => l !== null).join("\n");
 }
@@ -152,14 +157,17 @@ export function deliveryMessage(o: {
 export function renewalMessage(o: { lang: string; name: string; service: string; expiresOn: Date }) {
   const svc = serviceName(o.service);
   const exp = fmtDate(o.expiresOn);
-  if (o.expiresOn < new Date()) {
-    return o.lang === "E"
-      ? `Hi${o.name ? " " + o.name : ""} 👋 Your *${svc}* plan expired on *${exp}* ⏰\nRenew today and start watching again ✅\nJust reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️`
-      : `Hi${o.name ? " " + o.name : ""} 👋 Aapka *${svc}* plan *${exp}* ko khatam ho gaya hai ⏰\nAaj hi renew karo aur phir se dekhna shuru karo ✅\nBas *RENEW* likh kar bhejo 👇\n\n*TETRA DIGITAL SERVICES* ❤️`;
-  }
-  return o.lang === "E"
-    ? `Hi${o.name ? " " + o.name : ""} 👋 Your *${svc}* plan expires on *${exp}* ⏰\nRenew now to keep watching without any break ✅\nJust reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️`
-    : `Hi${o.name ? " " + o.name : ""} 👋 Aapka *${svc}* plan *${exp}* ko khatam ho raha hai ⏰\nAbhi renew karo, bina break ke chalta rahega ✅\nBas *RENEW* likh kar bhejo 👇\n\n*TETRA DIGITAL SERVICES* ❤️`;
+  const hi = `Hi${o.name ? " " + o.name : ""} 👋 `;
+  const E = o.lang === "E";
+  const main =
+    o.expiresOn < new Date()
+      ? E
+        ? `Your *${svc}* plan expired on *${exp}* ⏰\nReply *RENEW* to start again 👇`
+        : `Aapka *${svc}* plan *${exp}* ko khatam ho gaya ⏰\nPhir se shuru karne ke liye *RENEW* likho 👇`
+      : E
+        ? `Your *${svc}* plan expires on *${exp}* ⏰\nTo renew, just reply *RENEW* 👇`
+        : `Aapka *${svc}* plan *${exp}* ko khatam ho raha hai ⏰\nRenew ke liye bas *RENEW* likho 👇`;
+  return `${hi}${main}\n\n${groupLine(o.lang)}`;
 }
 
 export function waLink(phone: string, text: string) {
