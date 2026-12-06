@@ -17,7 +17,7 @@ export function CartButton() {
     <button
       onClick={openCart}
       aria-label="Open cart"
-      className="relative grid h-11 w-11 place-items-center rounded-xl border border-border bg-foreground/[0.04] transition-colors hover:bg-foreground/[0.09]"
+      className="relative grid h-10 w-10 place-items-center rounded-xl border border-border bg-card transition-colors hover:bg-foreground/[0.09]"
     >
       <ShoppingBag className="h-5 w-5" />
       {hydrated && count > 0 && (
@@ -25,7 +25,7 @@ export function CartButton() {
           key={count}
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-brand-400 to-violetx-500 px-1 text-[11px] font-bold text-primary-foreground"
+          className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-brand-600 to-violetx-600 px-1 text-[11px] font-bold text-white"
         >
           {count}
         </motion.span>

@@ -90,6 +90,12 @@ export async function pickAccount(service: string, slot: SlotType, until: Date) 
   return ok[0] ?? null;
 }
 
+/** "Prime Video · 1 Year", without repeating the service if the plan already names it. */
+export function planLabel(service: string, plan: string) {
+  const svc = serviceName(service);
+  return plan.toLowerCase().includes(svc.toLowerCase()) ? plan : `${svc} · ${plan}`;
+}
+
 export function fmtDate(d: Date | null | undefined) {
   return d ? d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 }
@@ -146,6 +152,11 @@ export function deliveryMessage(o: {
 export function renewalMessage(o: { lang: string; name: string; service: string; expiresOn: Date }) {
   const svc = serviceName(o.service);
   const exp = fmtDate(o.expiresOn);
+  if (o.expiresOn < new Date()) {
+    return o.lang === "E"
+      ? `Hi${o.name ? " " + o.name : ""} 👋 Your *${svc}* plan expired on *${exp}* ⏰\nRenew today and start watching again ✅\nJust reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️`
+      : `Hi${o.name ? " " + o.name : ""} 👋 Aapka *${svc}* plan *${exp}* ko khatam ho gaya hai ⏰\nAaj hi renew karo aur phir se dekhna shuru karo ✅\nBas *RENEW* likh kar bhejo 👇\n\n*TETRA DIGITAL SERVICES* ❤️`;
+  }
   return o.lang === "E"
     ? `Hi${o.name ? " " + o.name : ""} 👋 Your *${svc}* plan expires on *${exp}* ⏰\nRenew now to keep watching without any break ✅\nJust reply *RENEW* 👇\n\n*TETRA DIGITAL SERVICES* ❤️`
     : `Hi${o.name ? " " + o.name : ""} 👋 Aapka *${svc}* plan *${exp}* ko khatam ho raha hai ⏰\nAbhi renew karo, bina break ke chalta rahega ✅\nBas *RENEW* likh kar bhejo 👇\n\n*TETRA DIGITAL SERVICES* ❤️`;

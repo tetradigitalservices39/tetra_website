@@ -9,13 +9,13 @@ interface ThemeCtx {
   toggle: () => void;
 }
 
-const Ctx = createContext<ThemeCtx>({ theme: "dark", toggle: () => {} });
+const Ctx = createContext<ThemeCtx>({ theme: "light", toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = localStorage.getItem("tetra-theme") as Theme | null;
+    const stored = localStorage.getItem("tetra-theme-v2") as Theme | null;
     if (stored === "light" || stored === "dark") {
       setTheme(stored);
       document.documentElement.classList.toggle("dark", stored === "dark");
@@ -25,7 +25,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
-      localStorage.setItem("tetra-theme", next);
+      localStorage.setItem("tetra-theme-v2", next);
       document.documentElement.classList.toggle("dark", next === "dark");
       return next;
     });

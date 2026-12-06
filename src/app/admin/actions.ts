@@ -30,7 +30,7 @@ export async function loginAction(formData: FormData) {
     maxAge: 60 * 60 * 12, // 12h
   });
 
-  redirect(from.startsWith("/admin") ? from : "/admin");
+  redirect(from.startsWith("/admin") && !from.startsWith("/admin/login") ? from : "/admin");
 }
 
 export async function logoutAction() {
@@ -57,14 +57,14 @@ export async function createCategory(formData: FormData) {
     order: formData.get("order") || 0,
   });
   await prisma.category.create({ data });
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }
 
 export async function deleteCategory(formData: FormData) {
   const id = String(formData.get("id"));
   await prisma.category.delete({ where: { id } });
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }
 
@@ -109,7 +109,7 @@ export async function createProduct(formData: FormData) {
       featured: data.featured,
     },
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }
 
@@ -138,17 +138,18 @@ export async function updateProduct(formData: FormData) {
       ...(data.duration !== undefined ? { duration: data.duration } : {}),
       ...(data.badge !== undefined ? { badge: data.badge || null } : {}),
       ...(data.categoryId !== undefined ? { categoryId: data.categoryId } : {}),
-      featured: data.featured ?? false,
+      ...(formData.has("featuredField") ? { featured: data.featured ?? false } : {}),
+      ...(formData.has("activeField") ? { active: formData.get("active") === "on" } : {}),
     },
   });
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }
 
 export async function deleteProduct(formData: FormData) {
   const id = String(formData.get("id"));
   await prisma.product.delete({ where: { id } });
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }
 
@@ -161,6 +162,6 @@ export async function toggleProductActive(formData: FormData) {
       data: { active: !product.active },
     });
   }
-  revalidatePath("/admin");
+  revalidatePath("/admin/products");
   revalidatePath("/");
 }

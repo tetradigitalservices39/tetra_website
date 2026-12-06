@@ -4,10 +4,10 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 220 33% 98%;
     --foreground: 222 47% 11%;
 
-    --card: 0 0% 98%;
+    --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
@@ -33,6 +33,12 @@
     --ring: 187 92% 42%;
 
     --radius: 0.85rem;
+
+    /* text-friendly brand shades (dark on white) */
+    --brand-100: 21 94 117;
+    --brand-200: 14 116 144;
+    --brand-300: 8 145 178;
+    --violetx-400: 124 58 237;
   }
 
   .dark {
@@ -63,6 +69,11 @@
     --border: 222 30% 16%;
     --input: 222 30% 16%;
     --ring: 187 92% 48%;
+
+    --brand-100: 207 250 254;
+    --brand-200: 165 243 252;
+    --brand-300: 103 232 249;
+    --violetx-400: 167 139 250;
   }
 }
 
@@ -72,6 +83,7 @@
   }
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -92,7 +104,7 @@
     @apply border border-border bg-foreground/[0.04] backdrop-blur-xl;
   }
   .text-gradient {
-    @apply bg-gradient-to-r from-brand-300 via-brand-400 to-violetx-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-300 via-brand-500 to-violetx-400 bg-clip-text text-transparent;
   }
   .btn-glow {
     @apply relative overflow-hidden;

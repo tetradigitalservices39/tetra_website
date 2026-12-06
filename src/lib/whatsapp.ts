@@ -50,6 +50,8 @@ export function calculateTotals(
 export interface OrderContext {
   reference?: string;
   customerName?: string;
+  phone?: string;
+  offerCode?: string;
   note?: string;
   siteName?: string;
 }
@@ -70,6 +72,7 @@ export function buildOrderMessage(
     `*${siteName} — New Order*`,
     `*Ref:* ${reference}`,
     ctx.customerName ? `*Name:* ${ctx.customerName}` : null,
+    ctx.phone ? `*WhatsApp:* +91 ${ctx.phone}` : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -86,7 +89,9 @@ export function buildOrderMessage(
 
   const summaryParts = [
     `*Subtotal:* ${formatPaise(totals.subtotalPaise)}`,
-    totals.discountPaise > 0 ? `*Discount:* -${formatPaise(totals.discountPaise)}` : null,
+    totals.discountPaise > 0
+      ? `*Discount${ctx.offerCode ? ` (${ctx.offerCode})` : ""}:* -${formatPaise(totals.discountPaise)}`
+      : null,
     `*Total:* ${formatPaise(totals.totalPaise)}`,
     `*Items:* ${totals.itemCount}`,
   ]

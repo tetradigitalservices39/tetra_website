@@ -86,22 +86,25 @@ model Order {
   @@index([status])
 }
 
-// Captured from the QuickStart popup BEFORE the WhatsApp handoff, so the team
-// can follow up with users who add to cart / pick a plan but never message.
+// Every phone number the website collects (10% OFF popup, cart checkout).
+// One row per number; returning visits bump `visits` / `lastSeenAt`.
 model Lead {
   id            String   @id @default(cuid())
-  phone         String
-  // What the user expressed interest in (product name or category label).
-  interest      String
-  // "PRODUCT" | "CATEGORY" — how the interest was picked in the popup.
+  phone         String   @unique // 10 digits, no country code
+  name          String   @default("")
+  // What the visitor was interested in (comma separated, latest first).
+  interest      String   @default("")
   interestType  String   @default("PRODUCT")
   productSlug   String?
-  source        String   @default("quickstart-popup")
+  source        String   @default("offer-popup") // offer-popup | cart | return-visit
   status        String   @default("NEW") // NEW | CONTACTED | CONVERTED | DROPPED
+  visits        Int      @default(1)
+  lastSeenAt    DateTime @default(now())
+  note          String   @default("")
+  contactedAt   DateTime? // last time a WhatsApp message was opened for this lead
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  @@index([phone])
   @@index([status])
   @@index([createdAt])
 }
@@ -162,6 +165,7 @@ model Sale {
   expiresOn    DateTime
   status       String        @default("ACTIVE") // ACTIVE | REPLACED | CANCELLED
   deliveredAt  DateTime?
+  remindedAt   DateTime?     // last renewal reminder opened from /admin/send
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 

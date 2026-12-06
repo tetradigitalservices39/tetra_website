@@ -8,12 +8,12 @@ import { test, expect } from "@playwright/test";
  * generated URL, and assert its structure + decoded payload.
  */
 test.describe("WhatsApp checkout flow", () => {
-  // Suppress the first-visit QuickStart popup for every test so it can never
+  // Suppress the first-visit 10% OFF popup for every test so it can never
   // overlay the storefront and intercept clicks.
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       try {
-        localStorage.setItem("tetra-quickstart-v1", String(Date.now()));
+        localStorage.setItem("tetra-offer-dismissed", String(Date.now()));
       } catch {
         /* ignore */
       }

@@ -6,8 +6,9 @@
 
 export const ADMIN_COOKIE = "tetra_admin";
 
+// No built-in fallback: if ADMIN_PASSWORD is not set, nobody can log in.
 function getSecret(): string {
-  return process.env.ADMIN_PASSWORD || "change-me-to-a-long-random-secret";
+  return process.env.ADMIN_PASSWORD || "";
 }
 
 async function sha256Hex(input: string): Promise<string> {
@@ -25,7 +26,7 @@ export async function sessionToken(): Promise<string> {
 
 /** Constant-ish check used by middleware and server actions. */
 export async function isValidToken(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !getSecret()) return false;
   const expected = await sessionToken();
   // length check first, then char compare (timing-safe-ish for edge runtime)
   if (token.length !== expected.length) return false;
@@ -37,5 +38,6 @@ export async function isValidToken(token: string | undefined): Promise<boolean> 
 }
 
 export function checkPassword(candidate: string): boolean {
-  return candidate === getSecret();
+  const secret = getSecret();
+  return Boolean(secret) && candidate === secret;
 }

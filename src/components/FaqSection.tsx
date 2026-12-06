@@ -27,10 +27,10 @@ const FAQS = [
 export function FaqSection() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="container scroll-mt-20 py-16">
+    <section id="faq" className="container scroll-mt-16 py-10 sm:py-16">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">FAQ</p>
-        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">
           Questions, answered
         </h2>
       </div>
@@ -41,7 +41,7 @@ export function FaqSection() {
           return (
             <div
               key={item.q}
-              className="overflow-hidden rounded-2xl border border-border bg-foreground/[0.03]"
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
             >
               <button
                 onClick={() => setOpen(isOpen ? null : i)}

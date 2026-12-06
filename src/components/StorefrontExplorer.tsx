@@ -64,7 +64,7 @@ export function StorefrontExplorer({
   return (
     <>
       {/* 3D category ring */}
-      <section id="categories" className="container scroll-mt-20 py-16">
+      <section id="categories" className="container hidden scroll-mt-20 py-16 md:block">
         <SectionHeading
           eyebrow="Browse by category"
           title="Spin the ring, pick your vibe"
@@ -80,7 +80,7 @@ export function StorefrontExplorer({
       </section>
 
       {/* Catalog with quick filters */}
-      <section id="catalog" className="container scroll-mt-20 py-12">
+      <section id="catalog" className="container scroll-mt-16 py-8 sm:py-12">
         <SectionHeading
           eyebrow="The catalog"
           title="Hand-picked premium subscriptions"
@@ -88,7 +88,7 @@ export function StorefrontExplorer({
         />
 
         {/* Search + sort */}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-6 flex gap-2 sm:mt-8 sm:gap-3">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -97,7 +97,7 @@ export function StorefrontExplorer({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Netflix, ChatGPT, Canva…"
               aria-label="Search products"
-              className="h-11 w-full rounded-xl border border-border bg-foreground/[0.03] pl-10 pr-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-9 text-base outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
             />
             {query && (
               <button
@@ -109,13 +109,13 @@ export function StorefrontExplorer({
               </button>
             )}
           </div>
-          <div className="relative flex items-center gap-2 rounded-xl border border-border bg-foreground/[0.03] pl-3 pr-1 sm:w-56">
+          <div className="relative flex w-12 shrink-0 items-center gap-2 rounded-xl border border-border bg-card pl-3.5 pr-1 sm:w-56">
             <SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label="Sort products"
-              className="h-11 w-full cursor-pointer appearance-none bg-transparent pr-2 text-sm outline-none"
+              className="absolute inset-0 h-11 w-full cursor-pointer appearance-none bg-transparent pl-10 pr-2 text-sm text-transparent outline-none sm:static sm:pl-0 sm:text-foreground"
             >
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key} className="bg-background">
@@ -127,7 +127,7 @@ export function StorefrontExplorer({
         </div>
 
         {/* Category chips (horizontal-scroll on mobile) */}
-        <div className="mt-4 flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:overflow-visible">
+        <div className="-mx-6 mt-4 flex snap-x gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           <FilterChip
             label="All"
             active={activeSlug === "all"}
@@ -143,12 +143,12 @@ export function StorefrontExplorer({
           ))}
         </div>
 
-        <p className="mt-4 text-center text-sm text-muted-foreground" aria-live="polite">
+        <p className="mt-3 text-sm text-muted-foreground sm:mt-4 sm:text-center" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "subscription" : "subscriptions"}
           {query ? ` matching “${query}”` : ""}
         </p>
 
-        <motion.div layout className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <motion.div layout className="mt-4 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {filtered.map((product) => (
               <motion.div
@@ -158,6 +158,7 @@ export function StorefrontExplorer({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.25 }}
+                className="h-full"
               >
                 <ProductCard product={product} />
               </motion.div>
@@ -190,8 +191,8 @@ function FilterChip({
       className={cn(
         "snap-start shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
         active
-          ? "border-brand-400/60 bg-brand-400/15 text-brand-700 dark:text-brand-100"
-          : "border-border bg-foreground/[0.03] text-foreground/70 hover:bg-foreground/[0.07]"
+          ? "border-transparent bg-foreground text-background"
+          : "border-border bg-card text-foreground/75 hover:bg-muted"
       )}
     >
       {label}
@@ -213,10 +214,10 @@ function SectionHeading({
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">
         {eyebrow}
       </p>
-      <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">
         {title}
       </h2>
-      <p className="mt-3 text-muted-foreground">{subtitle}</p>
+      <p className="mt-2 text-sm text-muted-foreground sm:mt-3 sm:text-base">{subtitle}</p>
     </div>
   );
 }

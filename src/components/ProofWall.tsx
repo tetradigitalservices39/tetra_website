@@ -15,12 +15,12 @@ function timeAgo(iso: string): string {
 export function ProofWall({ proofs }: { proofs: DeliveryProof[] }) {
   const recent = proofs.slice(0, 8);
   return (
-    <section id="proof" className="container scroll-mt-20 py-16">
+    <section id="proof" className="container scroll-mt-16 py-10 sm:py-16">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-300">
           Live delivery proofs
         </p>
-        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">
           Real orders, delivered just now
         </h2>
         <p className="mt-3 text-muted-foreground">
@@ -28,7 +28,7 @@ export function ProofWall({ proofs }: { proofs: DeliveryProof[] }) {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {recent.map((p, i) => (
           <motion.div
             key={p.id}
@@ -36,9 +36,9 @@ export function ProofWall({ proofs }: { proofs: DeliveryProof[] }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.35, delay: i * 0.04 }}
-            className="rounded-2xl border border-border bg-foreground/[0.03] p-4"
+            className="rounded-2xl border border-border bg-card shadow-sm p-4"
           >
-            <div className="flex items-center gap-2 text-emerald-400">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
               <BadgeCheck className="h-4 w-4" />
               <span className="text-xs font-semibold">Verified delivery</span>
             </div>

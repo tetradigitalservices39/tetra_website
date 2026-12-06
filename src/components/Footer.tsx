@@ -5,9 +5,9 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919772880079";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-background/60">
-      <div className="container grid gap-10 py-12 md:grid-cols-4">
-        <div className="md:col-span-2">
+    <footer className="border-t border-border bg-card pb-20 md:pb-0">
+      <div className="container grid grid-cols-2 gap-8 py-10 md:grid-cols-4 md:gap-10 md:py-12">
+        <div className="col-span-2">
           <div className="flex items-center gap-2.5">
             <LogoTile className="h-9 w-9" />
             <span className="font-display text-lg font-bold">Tetra Digital Services</span>
@@ -40,14 +40,13 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><a href="#faq" className="hover:text-foreground">FAQ</a></li>
             <li><a href={`https://wa.me/${WHATSAPP}`} className="hover:text-foreground">WhatsApp</a></li>
-            <li><a href="/admin" className="hover:text-foreground">Admin</a></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border py-6">
         <p className="container text-center text-xs text-muted-foreground">
           © {new Date().getFullYear()} Tetra Digital Services. All subscriptions are
-          provided for personal use. Prices shown are illustrative.
+          provided for personal use. 
         </p>
       </div>
     </footer>

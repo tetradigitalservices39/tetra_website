@@ -56,9 +56,11 @@ const config: Config = {
         // Brand palette — "Tetra" cyan→violet aurora.
         brand: {
           50: "#ecfeff",
-          100: "#cffafe",
-          200: "#a5f3fc",
-          300: "#67e8f9",
+          // 100–300 are "ink" shades used for text: dark teal on the white
+          // theme, light cyan on the dark theme (see globals.css).
+          100: "rgb(var(--brand-100) / <alpha-value>)",
+          200: "rgb(var(--brand-200) / <alpha-value>)",
+          300: "rgb(var(--brand-300) / <alpha-value>)",
           400: "#22d3ee",
           500: "#06b6d4",
           600: "#0891b2",
@@ -67,7 +69,7 @@ const config: Config = {
           900: "#164e63",
         },
         violetx: {
-          400: "#a78bfa",
+          400: "rgb(var(--violetx-400) / <alpha-value>)",
           500: "#8b5cf6",
           600: "#7c3aed",
         },

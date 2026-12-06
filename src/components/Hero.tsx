@@ -13,16 +13,17 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
       {/* Orbiting brand rings + aurora gradient */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-aurora" />
-        <div className="absolute inset-0 bg-grid [background-size:42px_42px] opacity-40" />
-        <ConcentricRings />
+        <div className="hidden sm:block">
+          <ConcentricRings />
+        </div>
       </div>
 
-      <div className="container flex flex-col items-center pt-20 pb-12 text-center sm:pt-28">
+      <div className="container flex flex-col items-center pb-10 pt-10 text-center sm:pb-12 sm:pt-28">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-foreground/[0.04] px-4 py-1.5 text-xs text-foreground/80"
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-foreground/80 shadow-sm"
         >
           <Star className="h-3.5 w-3.5 text-amber-400" />
           Trusted by 25,000+ happy customers
@@ -32,7 +33,7 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.05 }}
-          className="mt-6 max-w-4xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl"
+          className="mt-5 max-w-4xl font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:mt-6 sm:text-6xl"
         >
           Premium digital subscriptions,
           <br />
@@ -43,7 +44,7 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.12 }}
-          className="mt-5 max-w-xl text-balance text-base text-muted-foreground sm:text-lg"
+          className="mt-4 max-w-xl text-balance text-[15px] text-muted-foreground sm:mt-5 sm:text-lg"
         >
           OTT, music, AI tools, design suites & more — at unbeatable prices.
           Add to cart and check out instantly over WhatsApp. No account needed.
@@ -53,27 +54,27 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.18 }}
-          className="mt-8 flex flex-col items-center gap-3 sm:flex-row"
+          className="mt-7 flex w-full flex-col items-stretch gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:items-center"
         >
           <Button asChild size="lg" className="btn-glow">
             <a href="#catalog">
               Browse the catalog <ArrowRight className="h-4 w-4" />
             </a>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" variant="outline" className="hidden sm:inline-flex">
             <a href="#categories">Explore categories</a>
           </Button>
         </motion.div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground sm:mt-8 sm:text-sm">
           <span className="flex items-center gap-2"><Zap className="h-4 w-4 text-brand-300" /> Instant delivery</span>
-          <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-400" /> Secure & verified</span>
+          <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-500" /> Secure & verified</span>
           <span className="flex items-center gap-2"><Star className="h-4 w-4 text-amber-400" /> 4.9/5 rating</span>
         </div>
       </div>
 
       {/* Live ticker pinned under the hero */}
-      <div className="border-y border-border bg-background/40 backdrop-blur-sm">
+      <div className="border-y border-border bg-card/70">
         <div className="container py-2">
           <DeliveryTicker proofs={proofs} />
         </div>

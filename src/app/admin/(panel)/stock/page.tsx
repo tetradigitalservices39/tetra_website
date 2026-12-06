@@ -45,20 +45,20 @@ export default async function StockPage({ searchParams }: { searchParams: { s?: 
           <h1 className="font-display text-2xl font-bold">📦 Stock</h1>
           <p className="text-sm text-muted-foreground">Har account me kitne TV / Mobile slot khaali hain. Sale karte hi apne aap update hota hai.</p>
         </div>
-        <Button asChild>
+        <Button asChild className="hidden md:inline-flex">
           <Link href="/admin/sell">+ Nayi sale</Link>
         </Button>
       </div>
       {searchParams.msg && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">{searchParams.msg}</div>
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-200">{searchParams.msg}</div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="-mx-6 flex gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
         {summary.map((s) => (
           <Link
             key={s.key}
             href={`/admin/stock?s=${s.key}`}
-            className={`rounded-2xl border p-4 text-sm transition ${s.key === svc ? "border-primary bg-primary/10" : "border-border hover:bg-muted/40"}`}
+            className={`min-w-[150px] shrink-0 rounded-2xl border bg-card p-4 text-sm shadow-sm transition ${s.key === svc ? "border-brand-500 ring-2 ring-brand-500/20" : "border-border hover:bg-muted/40"}`}
           >
             <div className="font-semibold">{s.name}</div>
             <div className="mt-1 text-2xl font-bold tabular-nums">{s.active}</div>
@@ -71,69 +71,64 @@ export default async function StockPage({ searchParams }: { searchParams: { s?: 
         ))}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{serviceName(svc)} – {list.length} accounts</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="py-2 pr-3">#</th>
-                <th className="pr-3">ID</th>
-                <th className="pr-3">Note</th>
-                <th className="pr-3">Status</th>
-                <th className="pr-3">📺 TV</th>
-                <th className="pr-3">📱 Mobile</th>
-                <th className="pr-3">Valid till</th>
-                <th className="pr-3">Slots badlo (TV / Mob / TV bhara / Mob bhara)</th>
-                <th>Status badlo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((a, i) => {
-                const u = usage(a);
-                return (
-                  <tr key={a.id} className="border-t border-border/60 align-middle">
-                    <td className="py-2 pr-3 text-muted-foreground">{i + 1}</td>
-                    <td className="pr-3 font-mono text-xs">{a.loginId}</td>
-                    <td className="pr-3 text-xs">{a.note}</td>
-                    <td className="pr-3 text-xs">{STATUS_LABEL[a.status] ?? a.status}</td>
-                    <td className="pr-3 tabular-nums">{u.full ? "FULL" : `${u.tvUsed}/${a.tvSlots}`}</td>
-                    <td className="pr-3 tabular-nums">{u.full ? "FULL" : `${u.mobileUsed}/${a.mobileSlots}`}</td>
-                    <td className="pr-3 text-xs">{fmtDate(a.validTill)}</td>
-                    <td className="pr-3">
-                      <form action={updateSlots} className="flex gap-1">
-                        <input type="hidden" name="id" value={a.id} />
-                        {(["tvSlots", "mobileSlots", "legacyTvUsed", "legacyMobileUsed"] as const).map((f) => (
-                          <input key={f} name={f} defaultValue={a[f]} type="number" min={0} max={20} className="w-11 rounded border border-border bg-background px-1 text-xs" />
-                        ))}
-                        <button className="rounded border border-border px-2 text-xs">✓</button>
-                      </form>
-                    </td>
-                    <td>
-                      <form action={setAccountStatus} className="flex gap-1">
-                        <input type="hidden" name="id" value={a.id} />
-                        <select name="status" defaultValue={a.status} className="rounded border border-border bg-background px-1 text-xs">
-                          {Object.entries(STATUS_LABEL).map(([k, v]) => (
-                            <option key={k} value={k}>{v}</option>
-                          ))}
-                        </select>
-                        <button className="rounded border border-border px-2 text-xs">✓</button>
-                      </form>
-                    </td>
-                  </tr>
-                );
-              })}
-              {list.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="py-6 text-center text-muted-foreground">Abhi koi account nahi. Neeche se add karo ya sheet se paste karo.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <h2 className="font-display text-base font-semibold">{serviceName(svc)} – {list.length} accounts</h2>
+        {list.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+            Abhi koi account nahi. Neeche se add karo ya sheet se paste karo.
+          </div>
+        )}
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((a, i) => {
+            const u = usage(a);
+            const tone =
+              a.status !== "ACTIVE" ? "bg-muted text-muted-foreground"
+              : u.tvFree + u.mobileFree === 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+            return (
+              <div key={a.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground">#{i + 1}</p>
+                    <p className="break-all font-mono text-sm font-medium">{a.loginId}</p>
+                    {a.note && <p className="text-xs text-muted-foreground">📝 {a.note}</p>}
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>{STATUS_LABEL[a.status] ?? a.status}</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <Mini label="📺 TV" value={u.full ? "FULL" : `${u.tvUsed}/${a.tvSlots}`} />
+                  <Mini label="📱 Mobile" value={u.full ? "FULL" : `${u.mobileUsed}/${a.mobileSlots}`} />
+                  <Mini label="Valid till" value={fmtDate(a.validTill)} />
+                </div>
+                <details className="mt-3 border-t border-border pt-2">
+                  <summary className="cursor-pointer text-sm font-medium text-brand-200">Badlo</summary>
+                  <form action={updateSlots} className="mt-3 space-y-2">
+                    <input type="hidden" name="id" value={a.id} />
+                    <div className="grid grid-cols-4 gap-2">
+                      {([["tvSlots", "TV slots"], ["mobileSlots", "Mob slots"], ["legacyTvUsed", "TV bhara"], ["legacyMobileUsed", "Mob bhara"]] as const).map(([f, l]) => (
+                        <label key={f} className="text-[11px] text-muted-foreground">
+                          {l}
+                          <input name={f} defaultValue={a[f]} type="number" min={0} max={20} inputMode="numeric" className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-2 text-base text-foreground" />
+                        </label>
+                      ))}
+                    </div>
+                    <Button type="submit" size="sm" variant="outline" className="w-full">Slots save karo</Button>
+                  </form>
+                  <form action={setAccountStatus} className="mt-2 flex gap-2">
+                    <input type="hidden" name="id" value={a.id} />
+                    <select name="status" defaultValue={a.status} className="h-10 flex-1 rounded-lg border border-border bg-background px-2 text-sm">
+                      {Object.entries(STATUS_LABEL).map(([k, v]) => (
+                        <option key={k} value={k}>{v}</option>
+                      ))}
+                    </select>
+                    <Button type="submit" size="sm" variant="outline" className="h-10">Status save</Button>
+                  </form>
+                </details>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -149,7 +144,7 @@ export default async function StockPage({ searchParams }: { searchParams: { s?: 
               </div>
               <SlotFields />
               <p className="text-xs text-muted-foreground">Note me &quot;Locked&quot; likha ho toh Locked, &quot;Personal Sold&quot; ho toh Personal sold mark hoga. Jo ID pehle se hai woh skip hogi.</p>
-              <Button type="submit" className="w-full">Import karo</Button>
+              <Button type="submit" className="h-11 w-full">Import karo</Button>
             </form>
           </CardContent>
         </Card>
@@ -168,7 +163,7 @@ export default async function StockPage({ searchParams }: { searchParams: { s?: 
                 <F name="costRupees" label="Kharida ₹" type="number" />
                 <F name="supplier" label="Seller ka naam" />
               </div>
-              <Button type="submit" className="w-full">Add karo</Button>
+              <Button type="submit" className="h-11 w-full">Add karo</Button>
             </form>
           </CardContent>
         </Card>
@@ -181,7 +176,7 @@ function ServiceSelect({ defaultValue }: { defaultValue: string }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor="service">Service</Label>
-      <select id="service" name="service" defaultValue={defaultValue} className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm">
+      <select id="service" name="service" defaultValue={defaultValue} className="h-11 w-full rounded-xl border border-border bg-card px-3 text-base sm:text-sm">
         {SERVICES.map((s) => (
           <option key={s.key} value={s.key}>{s.name}</option>
         ))}
@@ -192,10 +187,10 @@ function ServiceSelect({ defaultValue }: { defaultValue: string }) {
 
 function SlotFields() {
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <F name="tvSlots" label="TV slots" type="number" defaultValue="3" />
       <F name="mobileSlots" label="Mobile slots" type="number" defaultValue="3" />
-      <F name="validTill" label="Account valid till" type="date" />
+      <div className="col-span-2 sm:col-span-1"><F name="validTill" label="Account valid till" type="date" /></div>
     </div>
   );
 }
@@ -205,6 +200,15 @@ function F({ name, label, type = "text", required, defaultValue }: { name: strin
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
       <Input id={name} name={name} type={type} required={required} defaultValue={defaultValue} />
+    </div>
+  );
+}
+
+function Mini({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-muted/60 px-2 py-2">
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
 }

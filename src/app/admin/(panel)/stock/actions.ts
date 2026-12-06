@@ -175,8 +175,12 @@ export async function createSale(fd: FormData) {
       expiresOn,
     },
   });
+  // A website lead with this number has now bought.
+  await prisma.lead.updateMany({ where: { phone: phone.slice(-10) }, data: { status: "CONVERTED" } });
+  revalidatePath("/admin");
   revalidatePath("/admin/stock");
   revalidatePath("/admin/sales");
+  revalidatePath("/admin/leads");
   redirect(`/admin/sales/${sale.id}`);
 }
 

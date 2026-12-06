@@ -11,14 +11,16 @@ export function DeliveryBox({ phone, initial }: { phone: string; initial: string
   const href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   return (
     <div className="space-y-3">
-      <Textarea value={text} onChange={(e) => setText(e.target.value)} className="min-h-[260px] font-mono text-sm" />
-      <div className="flex flex-wrap gap-2">
-        <Button asChild>
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} className="min-h-[280px] font-mono text-sm" />
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
+        <Button asChild variant="whatsapp" size="lg" className="h-12 text-base">
           <a href={href} target="_blank" rel="noreferrer">💬 WhatsApp me kholo (aap Send dabao)</a>
         </Button>
         <Button
           type="button"
           variant="outline"
+          size="lg"
+          className="h-12"
           onClick={async () => {
             await navigator.clipboard.writeText(text);
             setCopied(true);
