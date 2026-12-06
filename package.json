@@ -2,7 +2,7 @@
   "name": "tetra-digital-services",
   "version": "1.0.0",
   "private": true,
-  "description": "Tetra Digital Services — ultra-premium digital subscription marketplace with WhatsApp checkout.",
+  "description": "Tetra Digital Services \u2014 ultra-premium digital subscription marketplace with WhatsApp checkout.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -16,7 +16,8 @@
     "scrape": "tsx scripts/scrape-competitors.ts",
     "ad": "tsx scripts/generate-ad.ts",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "admin:local": "bash scripts/admin-local.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
