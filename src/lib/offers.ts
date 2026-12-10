@@ -56,14 +56,14 @@ export const OFFERS: Offer[] = [
     tag: "Bestseller",
     tagline: "4K UHD on your TV, at the lowest price",
     plans: [
-      { label: "1 Month · 1 Device", price: 149 },
+      { label: "1 Month · 1 Device", price: 199 },
       { label: "1 Year · 1 Device", price: 1200 },
       { label: "1 Year · 2 Devices", price: 2000 },
     ],
     points: ["4K UHD + HDR", "TV login with TV code", "Household update solution included"],
-    keywords: ["netflix subscription", "netflix 4k 149", "cheap netflix premium india", "netflix 1 year plan price", "netflix tv login"],
+    keywords: ["netflix subscription", "netflix 4k 199", "cheap netflix premium india", "netflix 1 year plan price", "netflix tv login"],
     about:
-      "Netflix Premium 4K sirf ₹149 me 1 mahine ke liye, ya ₹1200 me poore saal. Aapke TV par TV code se 2 minute me login, aur household update ka solution bhi saath me — website par number daalo, device update ho jata hai.",
+      "Netflix Premium 4K sirf ₹199 me 1 mahine ke liye, ya ₹1200 me poore saal. Aapke TV par TV code se 2 minute me login, aur household update ka solution bhi saath me — website par number daalo, device update ho jata hai.",
     faqs: [
       { q: "Netflix TV par kaise chalega?", a: "TV par Netflix kholo, 'Sign in with code' dabao. Jo code aaye wo hame bhejo ya hamari website par daalo — TV login ho jayega." },
       { q: "Household ka message aaye to?", a: "Hamari household website par apna number daalo aur 'Update My Device' dabao, 1 minute me theek ho jata hai." },
@@ -77,14 +77,17 @@ export const OFFERS: Offer[] = [
     mono: "Z5",
     color: "#8230C6",
     color2: "#3b0d63",
-    tagline: "On your own number, 5 devices",
-    plans: [{ label: "1 Year · 5 Devices · Your number", price: 499 }],
-    points: ["Activated on your mobile number", "5 devices, TV + mobile", "All ZEE5 originals & movies"],
-    keywords: ["zee5 subscription", "zee5 premium 1 year price", "zee5 cheap offer", "zee5 499", "zee5 subscription on my number"],
+    tagline: "1 year — sharing or on your own number",
+    plans: [
+      { label: "1 Year · Sharing · 1 Device", price: 299 },
+      { label: "1 Year · Your number · 5 Devices", price: 499 },
+    ],
+    points: ["Sharing plan for 1 device", "Or on your own number, 5 devices", "All ZEE5 originals & movies"],
+    keywords: ["zee5 subscription", "zee5 premium 1 year price", "zee5 cheap offer", "zee5 299", "zee5 subscription on my number"],
     about:
-      "ZEE5 Premium 1 saal ke liye sirf ₹499, aapke apne mobile number par. 5 device par chalega — TV, mobile, laptop. Sony LIV bhi saath lo to dono sirf ₹888.",
+      "ZEE5 Premium 1 saal: sharing plan (1 device) ₹299, ya aapke apne mobile number par 5 device ke saath ₹499. Sony LIV bhi saath lo to dono sirf ₹888.",
     faqs: [
-      { q: "Kya ZEE5 mere number par chalu hoga?", a: "Haan, aapke number par OTP se activate karte hai. Login aap khud apne number se karoge." },
+      { q: "Sharing aur apne number wale plan me kya fark hai?", a: "Sharing (₹299) me ek device par hamara login milta hai. Apne number wale (₹499) me aapke number par OTP se activate hota hai aur 5 device par chalta hai." },
       { q: "Sony LIV ke saath combo hai?", a: "Haan, Sony LIV + ZEE5 dono 1 saal ke liye sirf ₹888." },
       ...COMMON_FAQ,
     ],
@@ -96,12 +99,15 @@ export const OFFERS: Offer[] = [
     mono: "SL",
     color: "#1f2937",
     color2: "#0b0f17",
-    tagline: "Cricket, shows & movies on your number",
-    plans: [{ label: "1 Year · 5 Devices · Your number", price: 499 }],
-    points: ["Activated on your mobile number", "Live sports + Sony originals", "5 devices"],
-    keywords: ["sony liv subscription", "sonyliv premium 1 year price", "sony liv cheap", "sony liv 499", "sony liv on my number"],
+    tagline: "Cricket, shows & movies for 1 year",
+    plans: [
+      { label: "1 Year · Sharing · 1 Device", price: 299 },
+      { label: "1 Year · Your number · 5 Devices", price: 499 },
+    ],
+    points: ["Sharing plan for 1 device", "Or on your own number, 5 devices", "Live sports + Sony originals"],
+    keywords: ["sony liv subscription", "sonyliv premium 1 year price", "sony liv cheap", "sony liv 299", "sony liv on my number"],
     about:
-      "Sony LIV Premium 1 saal sirf ₹499, aapke apne number par, 5 device. Live cricket, shows aur movies. ZEE5 saath lo to dono ₹888.",
+      "Sony LIV Premium 1 saal: sharing plan (1 device) ₹299, ya aapke apne number par 5 device ke saath ₹499. Live cricket, shows aur movies. ZEE5 saath lo to dono ₹888.",
     faqs: [
       { q: "OTP kis liye chahiye?", a: "Sony LIV aapke number par activate karne ke liye ek OTP aata hai, wahi bhejna hota hai." },
       ...COMMON_FAQ,
@@ -133,13 +139,14 @@ export const OFFERS: Offer[] = [
     color2: "#0a3d62",
     tagline: "1 year of Prime Video on your TV",
     plans: [
-      { label: "1 Year · 1 Device", price: 249 },
+      { label: "1 Year · Sharing", price: 299 },
+      { label: "6 Months · Personal", price: 300 },
       { label: "Full Prime (shopping + video) · 1 Year", price: 850 },
     ],
-    points: ["Prime Video app on TV or mobile", "TV activation with code", "Full Prime option with shopping benefits"],
-    keywords: ["prime video subscription", "amazon prime video 1 year price", "prime video 249", "cheap amazon prime india"],
+    points: ["Prime Video app on TV or mobile", "TV activation with code", "Personal account option"],
+    keywords: ["prime video subscription", "amazon prime video 1 year price", "prime video 299", "cheap amazon prime india", "prime video personal account"],
     about:
-      "Amazon Prime Video 1 saal sirf ₹249 (1 device). Shopping + video wala full Prime chahiye to ₹850 me 1 saal. TV par code se activation.",
+      "Amazon Prime Video 1 saal sharing plan ₹299. Apna personal Prime Video chahiye to 6 mahine ₹300. Shopping + video wala full Prime ₹850 me 1 saal. TV par code se activation.",
     faqs: [
       { q: "Prime Video TV par kaise chalega?", a: "TV par Prime Video app kholo, jo code aaye uska photo bhejo — hum login kar dete hai." },
       ...COMMON_FAQ,
@@ -152,11 +159,15 @@ export const OFFERS: Offer[] = [
     mono: "JH",
     color: "#0f3fbf",
     color2: "#07164a",
-    tagline: "TV + mobile, on your number",
-    plans: [{ label: "1 Year · TV + Mobile · Your number", price: 500 }],
-    points: ["Activated on your mobile number", "Cricket, Disney+ & HBO content", "TV + mobile"],
-    keywords: ["jiohotstar subscription", "hotstar super 1 year price", "hotstar cheap", "jiohotstar 500"],
-    about: "JioHotstar Super 1 saal ₹500, aapke number par, TV aur mobile dono par chalega.",
+    tagline: "Super or Premium, 1 full year",
+    plans: [
+      { label: "Super · 1 Year · Your number · Multi-device", price: 500 },
+      { label: "Premium · 1 Year · Sharing · 1 Device", price: 500 },
+    ],
+    points: ["Super on your own number, multiple devices", "Premium sharing for 1 device", "Personal Premium also available — ask on WhatsApp"],
+    keywords: ["jiohotstar subscription", "hotstar super 1 year price", "hotstar premium 1 year price", "hotstar cheap", "jiohotstar 500"],
+    about:
+      "JioHotstar Super 1 saal ₹500, aapke apne number par, kai device par. JioHotstar Premium sharing (1 device) bhi ₹500 me 1 saal. Personal Premium bhi milta hai — rate WhatsApp par puchho.",
     faqs: COMMON_FAQ,
   },
   {

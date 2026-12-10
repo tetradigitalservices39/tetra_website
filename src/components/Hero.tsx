@@ -45,7 +45,7 @@ export function Hero({ proofs }: { proofs: DeliveryProof[] }) {
           transition={{ duration: 0.6, delay: 0.12 }}
           className="mt-4 max-w-xl text-balance text-[15px] text-muted-foreground sm:mt-5 sm:text-lg"
         >
-          Netflix 4K ₹149 · ZEE5 ₹499/year · Sony LIV + ZEE5 ₹888 · Prime Video ₹249/year.
+          Netflix 4K ₹199 · ZEE5 &amp; Sony LIV ₹299/year · Both ₹888 · Prime Video ₹299/year.
           Order on WhatsApp, activated in minutes. No account needed.
         </motion.p>
 

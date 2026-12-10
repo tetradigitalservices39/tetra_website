@@ -18,14 +18,14 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Buy Netflix 4K (₹149), ZEE5 Premium (₹499/year), Sony LIV + ZEE5 combo (₹888), Prime Video (₹249/year), JioHotstar and more at the lowest price in India. Order on WhatsApp, activated in minutes.",
+    "Buy Netflix 4K (₹199), ZEE5 Premium (₹299/year), Sony LIV (₹299/year), Sony LIV + ZEE5 combo (₹888), Prime Video (₹299/year), JioHotstar (₹500/year) and more at the lowest price in India. Order on WhatsApp, activated in minutes.",
   keywords: [
     "zee5 subscription",
     "zee5 premium price",
     "sony liv subscription",
     "sony liv zee5 combo",
     "netflix subscription cheap",
-    "netflix 4k 149",
+    "netflix 4k 199",
     "prime video subscription 1 year",
     "jiohotstar subscription",
     "ott subscription cheap india",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: `${SITE_NAME} — OTT subscriptions at the lowest price`,
-    description: "Netflix 4K ₹149 · ZEE5 ₹499/year · Sony LIV + ZEE5 ₹888 · Prime Video ₹249/year. Order on WhatsApp.",
+    description: "Netflix 4K ₹199 · ZEE5 ₹299/year · Sony LIV + ZEE5 ₹888 · Prime Video ₹299/year. Order on WhatsApp.",
     url: SITE_URL,
     siteName: SITE_NAME,
     type: "website",
