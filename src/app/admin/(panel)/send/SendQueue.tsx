@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { dropLead, markOpened } from "./actions";
 import { PLACEHOLDERS, fillTemplate, pickTemplate, type QueueItem, type QueueKind } from "./types";
 import type { SafetyState } from "@/lib/wa-safety";
+import { openWhatsAppOnClick } from "@/lib/wa-open";
 
 function fmtWait(sec: number) {
   return sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec}s`;
@@ -139,7 +140,15 @@ export function SendQueue({ kind, items, safety }: { kind: QueueKind; items: Que
               </Button>
             ) : (
               <Button asChild variant="whatsapp" size="lg" className="mt-4 h-14 w-full text-base">
-                <a href={waUrl(current.phone, message(current))} target="_blank" rel="noreferrer" onClick={() => opened(current)}>
+                <a
+                  href={waUrl(current.phone, message(current))}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => {
+                    opened(current);
+                    openWhatsAppOnClick(e, waUrl(current.phone, message(current)));
+                  }}
+                >
                   <MessageCircle className="h-5 w-5" /> WhatsApp kholo
                 </a>
               </Button>

@@ -25,7 +25,7 @@ export function CartButton() {
           key={count}
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-brand-600 to-violetx-600 px-1 text-[11px] font-bold text-white"
+          className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-sun-500 px-1 text-ink text-[11px] font-bold"
         >
           {count}
         </motion.span>

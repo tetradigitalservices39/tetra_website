@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { AlertTriangle, MessageCircle, Package, PlusCircle, Send, Users } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getKaam } from "@/lib/kaam";
+import { DAILY_TARGET, istDay } from "@/lib/sprint";
+import { toggleKaam } from "./kaam/actions";
 import { SERVICES, fmtDate, renewalMessage, serviceName, usage, waLink } from "@/lib/stock";
 import { Button } from "@/components/ui/button";
 import { WaLink } from "@/components/admin/WaLink";
@@ -48,6 +51,22 @@ export default async function AdminHome() {
   }).filter((s) => s.n > 0);
 
   const due = [...expiredRecent, ...renew];
+  const kaam = await getKaam();
+  const kaamLeft = kaam.items.filter((i) => !i.done).length;
+  // Ready messages on Home, in batches: first batch, second, old customers (discount), then tomorrow morning.
+  const openKaam = kaam.items.filter((i) => !i.done).slice(0, 60);
+  const kaamGroups = [
+    { title: "🔥 Pehla batch", hint: "Pehle ye bhejo: replacement/activation baaki, aur jo pay karne wale hai.", items: openKaam.filter((i) => !i.when || i.when === "now") },
+    { title: "⏭️ Doosra batch", hint: "Pehla batch ho jaye, thoda ruk kar ye bhejo. Ek saath sab nahi.", items: openKaam.filter((i) => i.when === "next") },
+    { title: "💸 Teesra batch: purane customer", hint: "Plan khatam ho gaya ya hone wala hai. Thoda discount wala message, ek-ek karke bhejo.", items: openKaam.filter((i) => i.when === "win") },
+    { title: "🌅 Kal subah bhejo", hint: "Subah 10–11 baje bhejo, ek saath sab nahi.", items: openKaam.filter((i) => i.when === "kal") },
+  ].filter((g) => g.items.length > 0);
+  // Sprint strip: today's ready messages against the daily target.
+  const todayStart = new Date(`${istDay(now)}T00:00:00+05:30`).getTime();
+  const sprintToday = kaam.items.filter((i) => !i.done || (i.changedAt ?? 0) >= todayStart);
+  const sprintDone = sprintToday.filter((i) => i.done).length;
+  // A new WhatsApp backup is needed for a fresh list about once a day.
+  const backupDue = !kaam.madeAt || now.getTime() - kaam.madeAt > 20 * 3600000;
 
   return (
     <div className="space-y-6">
@@ -60,6 +79,77 @@ export default async function AdminHome() {
           <Link href="/admin/sell"><PlusCircle className="h-4 w-4" /> Nayi sale</Link>
         </Button>
       </div>
+
+      {backupDue && (
+        <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-sm">
+          <b>📲 Aaj ka WhatsApp backup lo</b>
+          <span className="block text-xs text-muted-foreground">
+            WhatsApp Business → Settings → Chats → Chat backup → Back up. Phir Claude ko bolo &quot;aaj ka analysis karo&quot;, nayi list yahan aa jayegi.
+            {kaam.made && <> Pichhli list: {kaam.made}</>}
+          </span>
+        </div>
+      )}
+
+      <Link href="/admin/sprint" className="block space-y-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <b>🏃 Aaj ka sprint: {sprintDone} / {Math.max(DAILY_TARGET, sprintToday.length)} bheje</b>
+          <span className="underline">Sprint →</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.round((sprintDone / Math.max(DAILY_TARGET, sprintToday.length)) * 100))}%` }} />
+        </div>
+        <p className="text-xs text-muted-foreground">Har message bhejne ke baad ✓ dabao, yahan ginti badhegi.</p>
+      </Link>
+
+      {kaamGroups.map((g) => (
+        <section key={g.title} className="space-y-2">
+          <div className="flex items-end justify-between gap-2">
+            <h2 className="text-lg font-semibold">
+              {g.title} <span className="text-sm font-normal text-muted-foreground">{g.items.length} baaki</span>
+            </h2>
+            <Link href="/admin/kaam" className="text-sm underline">Sab kaam →</Link>
+          </div>
+          <p className="text-xs text-muted-foreground">{g.hint}</p>
+          <div className="grid gap-2 lg:grid-cols-2">
+            {g.items.map((l) => (
+              <div key={l.id} className="rounded-2xl border border-border bg-card p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-semibold tabular-nums">+{l.phone}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {l.service} · last {l.last}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-1.5">
+                    <form action={toggleKaam}>
+                      <input type="hidden" name="id" value={l.id} />
+                      <Button type="submit" variant="outline" size="sm" className="h-9 px-2.5" aria-label="Ho gaya">
+                        ✓
+                      </Button>
+                    </form>
+                    <Button asChild variant="whatsapp" size="sm" className="h-9 px-3">
+                      <WaLink kind="kaam" phone={l.phone} refId={l.id} href={waLink(l.phone, l.msg)}>
+                        <MessageCircle className="h-4 w-4" /> Bhejo
+                      </WaLink>
+                    </Button>
+                  </div>
+                </div>
+                <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{l.issue}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {kaamLeft > 0 && (
+        <Link href="/admin/kaam" className="flex items-center justify-between gap-3 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4">
+          <span className="text-sm">
+            <b>📋 Aaj ke kaam: {kaamLeft} baaki</b>
+            <span className="block text-xs text-muted-foreground">Replacement, naye order aur reply baaki wale, message tayyar hai</span>
+          </span>
+          <span className="text-sm font-semibold">Kholo →</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Aaj ki sale" value={`₹${todayAgg._sum.amountRupees ?? 0}`} sub={`${todayAgg._count} order`} href="/admin/sales" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { brandGlyphs } from "@/lib/brands.generated";
 import { products } from "@/lib/catalog";
 import { useCart } from "@/store/cart";
@@ -45,9 +45,13 @@ const MOBILE: RingDef[] = [
 const allLogos = products.map((p) => ({ slug: p.slug, name: p.name, id: p.id }));
 const productBySlug = new Map(products.map((p) => [p.slug, p]));
 
+// Each visit gets slightly different speeds; directions always alternate ring by ring
+// (clockwise, anti-clockwise, clockwise, ...), starting either way at random.
 function buildRings(defs: RingDef[]) {
   let idx = 0;
-  return defs.map((ring) => {
+  const first: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+  return defs.map((def, ri) => {
+    const ring = { ...def, dur: Math.round(def.dur * (0.75 + Math.random() * 0.6)), dir: (ri % 2 === 0 ? first : -first) as 1 | -1 };
     const logos: { slug: string; name: string; id: string }[] = [];
     for (let i = 0; i < ring.n && idx < allLogos.length; i++, idx++) {
       logos.push(allLogos[idx]);
@@ -80,9 +84,10 @@ export function ConcentricRings() {
     [addItem]
   );
 
+  const rings = useMemo(() => (mounted ? buildRings(mobile ? MOBILE : DESKTOP) : []), [mounted, mobile]);
+
   if (!mounted) return null;
 
-  const rings = buildRings(mobile ? MOBILE : DESKTOP);
   const tile = mobile ? 34 : 50;
   const maskGrad = mobile
     ? "radial-gradient(ellipse 70% 42% at 50% 42%, transparent 0%, transparent 45%, rgba(0,0,0,0.25) 62%, rgba(0,0,0,0.55) 80%, rgba(0,0,0,0.7) 100%)"
@@ -90,7 +95,7 @@ export function ConcentricRings() {
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden${mobile ? " pointer-events-none opacity-80" : ""}`}
+      className={`absolute inset-0 overflow-hidden${mobile ? " pointer-events-none opacity-70" : ""}`}
       aria-hidden="true"
       style={{ maskImage: maskGrad, WebkitMaskImage: maskGrad }}
     >
@@ -109,8 +114,8 @@ export function ConcentricRings() {
       `}</style>
 
       {/* Two soft colour blobs drifting behind the rings */}
-      <div className="keep-motion absolute -left-[10%] -top-[20%] h-[70%] w-[60%] rounded-full bg-brand-400/20 blur-3xl" style={{ animation: "drift-a 14s ease-in-out infinite" }} />
-      <div className="keep-motion absolute -right-[10%] top-[5%] h-[60%] w-[50%] rounded-full bg-violetx-500/20 blur-3xl" style={{ animation: "drift-b 17s ease-in-out infinite" }} />
+      <div className="keep-motion absolute -left-[10%] -top-[20%] h-[70%] w-[60%] rounded-full bg-brand-400/15 blur-3xl" style={{ animation: "drift-a 14s ease-in-out infinite" }} />
+      <div className="keep-motion absolute -right-[10%] top-[5%] h-[60%] w-[50%] rounded-full bg-sun-500/20 blur-3xl" style={{ animation: "drift-b 17s ease-in-out infinite" }} />
 
       <div className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2">
         {rings.map((ring, ri) => {
@@ -118,7 +123,7 @@ export function ConcentricRings() {
           return (
             <div key={ri}>
               <div
-                className="keep-motion absolute left-1/2 top-1/2 rounded-full border border-brand-400/25"
+                className={`keep-motion absolute left-1/2 top-1/2 rounded-full border ${ri % 2 === 0 ? "border-brand-400/30" : "border-dashed border-sun-500/60"}`}
                 style={{
                   width: ring.r * 2,
                   height: ring.r * 2,
@@ -197,7 +202,7 @@ export function ConcentricRings() {
                           {isHovered && product && (
                             <div className="absolute left-1/2 -translate-x-1/2 -top-12 whitespace-nowrap rounded-lg bg-card px-3 py-1.5 text-xs font-medium shadow-lg ring-1 ring-border">
                               <span className="text-foreground">{logo.name}</span>
-                              <span className="ml-1.5 text-brand-400">{formatPaise(product.pricePaise, { compact: true })}</span>
+                              <span className="ml-1.5 text-brand-300">{formatPaise(product.pricePaise, { compact: true })}</span>
                             </div>
                           )}
                         </button>
@@ -230,7 +235,7 @@ function RingLogo({
   if (g) {
     return (
       <div
-        className="grid place-items-center rounded-xl bg-foreground/[0.08] shadow-lg ring-1 ring-foreground/[0.1] transition-shadow group-hover/logo:shadow-glow"
+        className="grid place-items-center rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.06] transition-shadow group-hover/logo:shadow-glow dark:bg-white/90"
         style={{ width: size, height: size }}
       >
         <svg
@@ -238,7 +243,6 @@ function RingLogo({
           width={iconSz}
           height={iconSz}
           fill={g.hex}
-          opacity={0.85}
         >
           <path d={g.path} />
         </svg>
@@ -250,14 +254,12 @@ function RingLogo({
   const label = m?.label ?? name.slice(0, 2);
   return (
     <div
-      className="grid place-items-center rounded-xl font-bold text-foreground/70 shadow-lg ring-1 ring-foreground/[0.1] transition-shadow group-hover/logo:shadow-glow"
+      className="grid place-items-center rounded-2xl font-bold text-white shadow-soft ring-1 ring-black/[0.06] transition-shadow group-hover/logo:shadow-glow"
       style={{
         width: size,
         height: size,
         fontSize: size * 0.32,
-        background: m
-          ? `linear-gradient(135deg, ${m.from}55, ${m.to}55)`
-          : "hsl(var(--foreground) / 0.07)",
+        background: m ? `linear-gradient(135deg, ${m.from}, ${m.to})` : "linear-gradient(135deg, #38b6ff, #0870b0)",
       }}
     >
       {label}

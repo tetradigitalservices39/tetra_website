@@ -4,25 +4,9 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FAQS } from "@/lib/faqs";
 
-const FAQS = [
-  {
-    q: "How fast is delivery?",
-    a: "Most subscriptions are delivered within a few minutes of payment confirmation on WhatsApp. Some annual plans may take up to a couple of hours during peak times.",
-  },
-  {
-    q: "How does checkout work?",
-    a: "Add items to your cart and tap “Checkout on WhatsApp”. We pre-fill your order details in a WhatsApp message — just send it, pay, and receive your subscription.",
-  },
-  {
-    q: "Which payment methods do you accept?",
-    a: "We accept UPI, bank transfer and popular wallets. Our team shares the exact options on WhatsApp once you place your order.",
-  },
-  {
-    q: "Are the subscriptions genuine?",
-    a: "Yes. Every order is verified before handover and backed by replacement support for the full subscription period.",
-  },
-];
+
 
 export function FaqSection() {
   const [open, setOpen] = useState<number | null>(0);

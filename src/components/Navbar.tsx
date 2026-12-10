@@ -10,10 +10,11 @@ import { LogoLockup } from "./Logo";
 import { useTheme } from "./ThemeProvider";
 
 const links = [
-  { href: "#catalog", label: "Plans" },
-  { href: "#categories", label: "Categories", desktopOnly: true },
-  { href: "#proof", label: "Deliveries" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#offers", label: "Offers" },
+  { href: "/#catalog", label: "Plans" },
+  { href: "/#categories", label: "Categories", desktopOnly: true },
+  { href: "/#proof", label: "Deliveries" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function Navbar() {

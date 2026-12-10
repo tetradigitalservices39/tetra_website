@@ -1,0 +1,10 @@
+{
+  "name": "Tetra Offline",
+  "short_name": "Tetra",
+  "start_url": "/admin/offline",
+  "scope": "/admin/offline",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

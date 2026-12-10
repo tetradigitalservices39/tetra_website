@@ -4,41 +4,42 @@
 
 @layer base {
   :root {
-    --background: 220 33% 98%;
-    --foreground: 222 47% 11%;
+    /* Clean white base; colours come from the Tetra Digital logo: sky blue #38B6FF + sunny yellow #FFCF00 */
+    --background: 0 0% 100%;
+    --foreground: 210 60% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 210 60% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 210 60% 12%;
 
-    --primary: 187 92% 42%;
+    --primary: 202 92% 44%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 92%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 202 60% 96%;
+    --secondary-foreground: 210 60% 12%;
 
-    --muted: 220 14% 95%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 205 45% 97%;
+    --muted-foreground: 212 18% 42%;
 
-    --accent: 258 90% 60%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 49 100% 50%;
+    --accent-foreground: 210 60% 12%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 87%;
-    --input: 220 13% 87%;
-    --ring: 187 92% 42%;
+    --border: 205 35% 90%;
+    --input: 205 35% 88%;
+    --ring: 202 100% 61%;
 
-    --radius: 0.85rem;
+    --radius: 1rem;
 
-    /* text-friendly brand shades (dark on white) */
-    --brand-100: 21 94 117;
-    --brand-200: 14 116 144;
-    --brand-300: 8 145 178;
-    --violetx-400: 124 58 237;
+    /* text-friendly brand shades (dark blue on white) */
+    --brand-100: 11 63 97;
+    --brand-200: 8 90 140;
+    --brand-300: 8 112 176;
+    --violetx-400: 166 112 0;
   }
 
   .dark {
@@ -51,8 +52,8 @@
     --popover: 222 44% 6%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 187 92% 48%;
-    --primary-foreground: 222 47% 6%;
+    --primary: 202 100% 61%;
+    --primary-foreground: 210 60% 8%;
 
     --secondary: 222 30% 14%;
     --secondary-foreground: 210 40% 98%;
@@ -60,20 +61,20 @@
     --muted: 222 28% 12%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 258 90% 66%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 49 100% 50%;
+    --accent-foreground: 210 60% 8%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 222 30% 16%;
     --input: 222 30% 16%;
-    --ring: 187 92% 48%;
+    --ring: 202 100% 61%;
 
-    --brand-100: 207 250 254;
-    --brand-200: 165 243 252;
-    --brand-300: 103 232 249;
-    --violetx-400: 167 139 250;
+    --brand-100: 224 243 255;
+    --brand-200: 160 218 255;
+    --brand-300: 92 196 255;
+    --violetx-400: 255 214 51;
   }
 }
 
@@ -104,7 +105,23 @@
     @apply border border-border bg-foreground/[0.04] backdrop-blur-xl;
   }
   .text-gradient {
-    @apply bg-gradient-to-r from-brand-300 via-brand-500 to-violetx-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-300 via-brand-500 to-brand-300 bg-clip-text text-transparent;
+    background-size: 200% auto;
+    animation: gradient-pan 6s linear infinite;
+  }
+  /* Yellow marker stroke behind a word, like the logo background. */
+  .marker {
+    @apply relative inline-block;
+    background: linear-gradient(transparent 58%, #ffcf00 58%, #ffcf00 92%, transparent 92%);
+    padding: 0 0.12em;
+  }
+  .dark .marker {
+    background: linear-gradient(transparent 58%, rgba(255, 207, 0, 0.45) 58%, rgba(255, 207, 0, 0.45) 92%, transparent 92%);
+  }
+  /* Faint dotted paper texture for the white background. */
+  .bg-dots {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
   .btn-glow {
     @apply relative overflow-hidden;
@@ -113,6 +130,12 @@
     content: "";
     @apply pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent;
     animation: shimmer 2.5s infinite;
+  }
+}
+
+@keyframes gradient-pan {
+  to {
+    background-position: 200% center;
   }
 }
 
@@ -141,4 +164,41 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* Offer posters: pop in, and a light sweep across on hover */
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.poster {
+  animation: poster-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes poster-shine {
+  from {
+    left: -50%;
+  }
+  to {
+    left: 130%;
+  }
+}
+.poster:hover .poster-shine {
+  animation: poster-shine 0.9s ease-out;
+}
+
+/* Sections that fade up as they scroll into view (see <Reveal/>) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }

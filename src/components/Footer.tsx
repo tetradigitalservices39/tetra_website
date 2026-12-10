@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import { OFFERS } from "@/lib/offers";
 import { LogoTile } from "./Logo";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919772880079";
@@ -29,16 +31,22 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold text-foreground/90">Marketplace</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><a href="#catalog" className="hover:text-foreground">All products</a></li>
-            <li><a href="#categories" className="hover:text-foreground">Categories</a></li>
-            <li><a href="#proof" className="hover:text-foreground">Delivery proofs</a></li>
+            <li><a href="/#catalog" className="hover:text-foreground">All products</a></li>
+            <li><a href="/#categories" className="hover:text-foreground">Categories</a></li>
+            <li><a href="/#proof" className="hover:text-foreground">Delivery proofs</a></li>
+          </ul>
+          <h4 className="mt-6 text-sm font-semibold text-foreground/90">OTT offers</h4>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            {OFFERS.slice(0, 6).map((o) => (
+              <li key={o.slug}><Link href={`/ott/${o.slug}`} className="hover:text-foreground">{o.title}</Link></li>
+            ))}
           </ul>
         </div>
 
         <div>
           <h4 className="text-sm font-semibold text-foreground/90">Support</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><a href="#faq" className="hover:text-foreground">FAQ</a></li>
+            <li><a href="/#faq" className="hover:text-foreground">FAQ</a></li>
             <li><a href={`https://wa.me/${WHATSAPP}`} className="hover:text-foreground">WhatsApp</a></li>
           </ul>
         </div>

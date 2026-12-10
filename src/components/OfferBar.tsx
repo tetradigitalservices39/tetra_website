@@ -9,7 +9,7 @@ import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 export function OfferBar() {
   const { info, openOffer } = useVisitor();
   const hydrated = useVisitorHydrated();
-  const base = "block w-full bg-gradient-to-r from-brand-600 to-violetx-600 px-4 py-2 text-center text-[13px] font-medium text-white sm:text-sm";
+  const base = "block w-full bg-sun-500 px-4 py-2 text-center text-[13px] font-semibold text-ink sm:text-sm";
 
   if (hydrated && info?.kind === "customer") {
     return (

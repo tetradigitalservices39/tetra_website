@@ -31,7 +31,7 @@ export function MobileCartBar() {
         >
           <button
             onClick={openCart}
-            className="flex h-12 w-full items-center justify-between rounded-2xl bg-gradient-to-r from-brand-600 to-violetx-600 px-4 text-white"
+            className="flex h-12 w-full items-center justify-between rounded-2xl bg-brand-700 px-4 text-white shadow-glow"
           >
             <span className="flex items-center gap-2 text-sm font-medium">
               <ShoppingBag className="h-5 w-5" /> {totals.itemCount} item{totals.itemCount > 1 ? "s" : ""}

@@ -187,7 +187,7 @@ function FormView({ onDone, onLater }: { onDone: (v: VisitorInfo) => void; onLat
   return (
     <form onSubmit={onSubmit} className="px-5 pb-5 pt-4 sm:p-7">
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-violetx-600 text-white shadow-lg">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sun-500 text-ink shadow-lg">
           <Gift className="h-6 w-6" />
         </span>
         <div>

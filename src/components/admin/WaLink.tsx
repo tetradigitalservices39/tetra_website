@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { logWhatsApp } from "@/app/admin/log-actions";
+import { openWhatsAppOnClick } from "@/lib/wa-open";
 
 /** A wa.me link that also records the opened chat on the Logs page. The admin still presses Send. */
 export function WaLink({
@@ -14,7 +15,7 @@ export function WaLink({
   children,
 }: {
   href: string;
-  kind: "lead-manual" | "new-lead" | "renew-manual" | "delivery" | "sale";
+  kind: "lead-manual" | "new-lead" | "renew-manual" | "delivery" | "sale" | "kaam";
   phone: string;
   refId?: string;
   className?: string;
@@ -35,8 +36,9 @@ export function WaLink({
       target="_blank"
       rel="noreferrer"
       className={className}
-      onClick={() => {
+      onClick={(e) => {
         void logWhatsApp(kind, phone, refId);
+        openWhatsAppOnClick(e, href);
       }}
     >
       {children}
