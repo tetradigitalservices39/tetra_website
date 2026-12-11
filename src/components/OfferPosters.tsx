@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { brandGlyphs } from "@/lib/brands.generated";
-import { OFFERS, fromPrice, offerWaLink, type Offer } from "@/lib/offers";
+import { activeOffers, fromPrice, offerWaLink, type Offer } from "@/lib/offers";
 import { LogoMark } from "./Logo";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +104,7 @@ export function OfferPosters() {
         </div>
       </div>
       <div className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] sm:container sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden">
-        {OFFERS.map((o, i) => (
+        {activeOffers().map((o, i) => (
           <OfferPoster key={o.slug} offer={o} index={i} />
         ))}
       </div>

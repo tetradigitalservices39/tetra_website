@@ -13,7 +13,7 @@ import { OfferPosters } from "@/components/OfferPosters";
 import { Reveal } from "@/components/Reveal";
 import { JsonLd } from "@/components/JsonLd";
 import { getCategories, getProducts, getDeliveryProofs } from "@/lib/queries";
-import { OFFERS, fromPrice } from "@/lib/offers";
+import { activeOffers, fromPrice } from "@/lib/offers";
 import { FAQS } from "@/lib/faqs";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
@@ -75,7 +75,7 @@ function SeoBlock() {
           a few minutes, with full support till the plan ends.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          {OFFERS.map((o) => (
+          {activeOffers().map((o) => (
             <Link
               key={o.slug}
               href={`/ott/${o.slug}`}
@@ -106,7 +106,7 @@ function homeLd() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       name: "OTT subscription offers",
-      itemListElement: OFFERS.map((o, i) => ({ "@type": "ListItem", position: i + 1, name: o.title, url: `${SITE_URL}/ott/${o.slug}` })),
+      itemListElement: activeOffers().map((o, i) => ({ "@type": "ListItem", position: i + 1, name: o.title, url: `${SITE_URL}/ott/${o.slug}` })),
     },
     {
       "@context": "https://schema.org",

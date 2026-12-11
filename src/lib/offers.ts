@@ -14,6 +14,7 @@ export interface OfferPlan {
 
 export interface Offer {
   slug: string; // URL: /ott/<slug>
+  until?: string; // last day of a limited sale (YYYY-MM-DD, IST); hidden from posters after that
   name: string; // shown on posters
   title: string; // <title> / H1 phrase people search for
   glyph?: string; // key in brandGlyphs for the vector logo
@@ -45,6 +46,31 @@ const COMMON_FAQ = [
 ];
 
 export const OFFERS: Offer[] = [
+  {
+    slug: "winter-sale-zee5-sonyliv-jiohotstar",
+    until: "2026-12-14",
+    name: "❄️ Winter Sale",
+    title: "Winter Sale: ZEE5 + Sony LIV + JioHotstar Combo",
+    mono: "❄",
+    color: "#0a2a5c",
+    color2: "#040f26",
+    tag: "14 Dec tak",
+    tagline: "ZEE5 · Sony LIV · JioHotstar — 1 saal, aapke number par",
+    plans: [
+      { label: "Koi bhi 1 · 1 Year · Your number", price: 500 },
+      { label: "Koi bhi 2 · 1 Year · Your number", price: 888 },
+      { label: "Teeno saath · 1 Year · Your number", price: 1111, note: "Official ₹3,597" },
+    ],
+    points: ["ZEE5, Sony LIV ya JioHotstar — koi bhi chuno", "1 saal, aapke apne number par", "TV + mobile, turant activation"],
+    keywords: ["zee5 sony liv hotstar combo", "ott combo offer", "winter sale ott", "zee5 sonyliv jiohotstar 1 year", "ott combo 1111"],
+    about:
+      "Winter Weekend Sale (12–14 Dec): ZEE5, Sony LIV aur JioHotstar — 1 saal, aapke apne number par. Koi bhi 1 ₹500, koi bhi 2 ₹888, aur teeno saath sirf ₹1111 (official price ₹3,597). Offer Sunday 14 Dec raat 12 baje tak.",
+    faqs: [
+      { q: "Koi bhi 2 me kaunse le sakte hai?", a: "ZEE5, Sony LIV aur JioHotstar me se koi bhi 2 — ₹888 me, 1 saal, aapke number par." },
+      { q: "Offer kab tak hai?", a: "Sunday 14 Dec 2026, raat 12 baje tak." },
+      ...COMMON_FAQ,
+    ],
+  },
   {
     slug: "netflix-premium-4k",
     name: "Netflix 4K",
@@ -216,6 +242,12 @@ export const OFFERS: Offer[] = [
 ];
 
 export const offerBySlug = new Map(OFFERS.map((o) => [o.slug, o]));
+
+/** Offers to show today: limited sales disappear after their last day (IST). */
+export function activeOffers(now = new Date()) {
+  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  return OFFERS.filter((o) => !o.until || o.until >= today);
+}
 
 export const fromPrice = (o: Offer) => Math.min(...o.plans.map((p) => p.price));
 
