@@ -3,6 +3,7 @@ import { AlertTriangle, MessageCircle, Package, PlusCircle, Send, Users } from "
 import { prisma } from "@/lib/prisma";
 import { getKaam } from "@/lib/kaam";
 import { DAILY_TARGET, istDay } from "@/lib/sprint";
+import { DAILY_ADD, DAILY_INVITE, getGroupAdd } from "@/lib/group-add";
 import { toggleKaam } from "./kaam/actions";
 import { SERVICES, fmtDate, renewalMessage, serviceName, usage, waLink } from "@/lib/stock";
 import { Button } from "@/components/ui/button";
@@ -63,8 +64,11 @@ export default async function AdminHome() {
   ].filter((g) => g.items.length > 0);
   // Sprint strip: today's ready messages against the daily target.
   const todayStart = new Date(`${istDay(now)}T00:00:00+05:30`).getTime();
-  const sprintToday = kaam.items.filter((i) => !i.done || (i.changedAt ?? 0) >= todayStart);
-  const sprintDone = sprintToday.filter((i) => i.done).length;
+  const sprintToday = kaam.items.filter((i) => !i.done || (!i.auto && (i.changedAt ?? 0) >= todayStart));
+  const group = await getGroupAdd();
+  const groupToday = group.items.filter((p) => p.done && (p.doneAt ?? 0) >= todayStart).length;
+  // Sprint = people reached today: 1-to-1 messages ticked + people added/invited to the group.
+  const sprintDone = sprintToday.filter((i) => i.done).length + groupToday;
   // A new WhatsApp backup is needed for a fresh list about once a day.
   const backupDue = !kaam.madeAt || now.getTime() - kaam.madeAt > 20 * 3600000;
 
@@ -92,7 +96,7 @@ export default async function AdminHome() {
 
       <Link href="/admin/sprint" className="block space-y-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
         <div className="flex items-center justify-between gap-2 text-sm">
-          <b>🏃 Aaj ka sprint: {sprintDone} / {Math.max(DAILY_TARGET, sprintToday.length)} bheje</b>
+          <b>🏃 Aaj ka sprint: {sprintDone} / {Math.max(DAILY_TARGET, sprintToday.length)} log (message + group)</b>
           <span className="underline">Sprint →</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -100,6 +104,16 @@ export default async function AdminHome() {
         </div>
         <p className="text-xs text-muted-foreground">Har message bhejne ke baad ✓ dabao, yahan ginti badhegi.</p>
       </Link>
+
+      {group.items.length > 0 && (
+        <Link href="/admin/group" className="flex items-center justify-between gap-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-4 text-sm">
+          <span>
+            <b>👥 Group me lao: aaj {groupToday} / {DAILY_ADD + DAILY_INVITE}</b>
+            <span className="block text-xs text-muted-foreground">Purane customer + purane leads: 1-1 message nahi, OTT OFFERS group me add / link.</span>
+          </span>
+          <span className="underline">Group →</span>
+        </Link>
+      )}
 
       {kaamGroups.map((g) => (
         <section key={g.title} className="space-y-2">

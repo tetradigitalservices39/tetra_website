@@ -34,14 +34,36 @@ export function parseWaMe(href: string): { phone: string; text: string } | null 
   }
 }
 
+/** iPhone/iPad: let wa.me open the app as usual. */
+export function isIos() {
+  return typeof navigator !== "undefined" && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+/** PC (Mac/Windows Chrome): no WhatsApp app is opened, the number and message are shown for copying instead. */
+export function isPc() {
+  return typeof navigator !== "undefined" && !isAndroid() && !isIos();
+}
+
+export const COPY_EVENT = "tetra-copy-chat";
+
+/** Shows the copy box (see PcCopyDialog) for this number and message. */
+export function showCopyBox(phone: string, text: string) {
+  window.dispatchEvent(new CustomEvent(COPY_EVENT, { detail: { phone: phone.replace(/\D/g, ""), text } }));
+}
+
 /**
  * Click handler for any wa.me link: on Android it opens WhatsApp Business directly
- * (works offline); elsewhere the normal link opens.
+ * (works offline); on a PC it shows the number and message to copy into WhatsApp Web
+ * (no new WhatsApp window); on iPhone the normal link opens.
  */
 export function openWhatsAppOnClick(e: { preventDefault(): void }, href: string) {
-  if (!isAndroid()) return;
   const p = parseWaMe(href);
   if (!p) return;
-  e.preventDefault();
-  window.location.href = waAppUrl(p.phone, p.text);
+  if (isAndroid()) {
+    e.preventDefault();
+    window.location.href = waAppUrl(p.phone, p.text);
+  } else if (isPc()) {
+    e.preventDefault();
+    showCopyBox(p.phone, p.text);
+  }
 }

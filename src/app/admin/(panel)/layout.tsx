@@ -4,12 +4,14 @@ import { logoutAction } from "../actions";
 import { Button } from "@/components/ui/button";
 import { LogoTile } from "@/components/Logo";
 import { AdminBottomNav, AdminTopNav } from "@/components/admin/AdminNav";
+import { PcCopyDialog } from "@/components/admin/PcCopyDialog";
 
 export const metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] bg-background">
+      <PcCopyDialog />
       <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-xl">
         <div className="container flex h-14 items-center justify-between gap-3 md:h-16">
           <Link href="/admin" className="flex items-center gap-2.5">

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { fillTemplate, pickTemplate, type QueueItem, type QueueKind } from "@/app/admin/(panel)/send/types";
 import type { KaamItem, KaamList } from "@/lib/kaam";
-import { isAndroid, waAppUrl, waMeUrl } from "@/lib/wa-open";
+import { isAndroid, isPc, showCopyBox, waAppUrl, waMeUrl } from "@/lib/wa-open";
+import { PcCopyDialog } from "@/components/admin/PcCopyDialog";
 
 /** Snapshot the phone keeps, so the page works with no internet and no Wi-Fi. */
 interface Snapshot {
@@ -67,6 +68,7 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}, ms = 5000) 
 /** Opens the chat in WhatsApp Business with the text typed in. Works offline on Android. */
 function openChat(phone: string, text: string) {
   if (isAndroid()) window.location.href = waAppUrl(phone, text);
+  else if (isPc()) showCopyBox(phone, text);
   else window.open(waMeUrl(phone, text), "_blank", "noreferrer");
 }
 
@@ -214,6 +216,7 @@ export function OfflineApp() {
 
   return (
     <div className="mx-auto min-h-[100dvh] max-w-2xl space-y-4 bg-background px-4 pb-10 pt-4">
+      <PcCopyDialog />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-bold">📴 Tetra Offline</h1>

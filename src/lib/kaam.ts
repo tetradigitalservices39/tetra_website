@@ -18,6 +18,9 @@ export interface KaamItem {
   done?: boolean;
   when?: "now" | "next" | "win" | "kal"; // now = first batch, next = second batch, win = old customers with a small discount, kal = tomorrow morning; missing means now
   changedAt?: number; // last time "done" was set or the item was (re)made; older phone taps are ignored
+  auto?: boolean; // closed by the list update (moved to group, skipped, old), not sent by you: not counted in the sprint
+  skip?: boolean; // you tapped "Ho gaya" without sending: never put back on the list
+  toGroup?: boolean; // last chat too old for a 1-to-1 message: goes to the group list instead
 }
 
 export interface KaamList {

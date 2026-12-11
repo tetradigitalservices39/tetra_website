@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 
 /** Kinds of WhatsApp chats opened from the admin panel (for the Logs page). */
-const KINDS = ["lead-manual", "new-lead", "renew-manual", "delivery", "sale", "kaam"] as const;
+const KINDS = ["lead-manual", "new-lead", "renew-manual", "delivery", "sale", "kaam", "group"] as const;
 
 /** Records that a WhatsApp chat was opened from a link outside the send queue. */
 export async function logWhatsApp(kind: (typeof KINDS)[number], phone: string, refId?: string) {

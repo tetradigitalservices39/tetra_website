@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Package, Receipt, ShoppingBag, Users, PlusCircle, Send, ScrollText, ListTodo, Target } from "lucide-react";
+import { Home, Package, Receipt, ShoppingBag, Users, PlusCircle, Send, ScrollText, ListTodo, Target, UsersRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "/admin/send", label: "Bhejo", icon: Send },
   { href: "/admin/leads", label: "Leads", icon: Users },
   { href: "/admin/sprint", label: "Sprint", icon: Target, desktopOnly: true },
+  { href: "/admin/group", label: "Group", icon: UsersRound, desktopOnly: true },
   { href: "/admin/logs", label: "Logs", icon: ScrollText, desktopOnly: true },
   { href: "/admin/products", label: "Products", icon: ShoppingBag, desktopOnly: true },
 ];

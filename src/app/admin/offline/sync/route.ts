@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       if (c && c.at > (item.changedAt ?? 0)) {
         item.done = c.done;
         item.changedAt = c.at;
+        delete item.auto;
       }
     }
     await saveKaam(list);

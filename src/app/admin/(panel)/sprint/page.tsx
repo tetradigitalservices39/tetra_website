@@ -45,7 +45,7 @@ export default async function SprintPage() {
   ]);
 
   // Today: ready messages (open now, or ticked today), ticked, and opened in WhatsApp (logs).
-  const todays = kaam.items.filter((i) => !i.done || (i.changedAt ?? 0) >= todayStart);
+  const todays = kaam.items.filter((i) => !i.done || (!i.auto && (i.changedAt ?? 0) >= todayStart));
   const planned = todays.length;
   const ticked = todays.filter((i) => i.done).length;
   const sentByDay = new Map<string, Set<string>>();

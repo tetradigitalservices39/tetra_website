@@ -11,6 +11,7 @@ export async function toggleKaam(fd: FormData) {
   if (!item) return;
   item.done = !item.done;
   item.changedAt = Date.now();
+  delete item.auto;
   await saveKaam(list);
   revalidatePath("/admin/kaam");
   revalidatePath("/admin/sprint");

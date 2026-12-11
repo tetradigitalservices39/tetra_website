@@ -20,6 +20,7 @@ const KIND: Record<string, { label: string; color: string }> = {
   "renew-manual": { label: "Renewal (Sales/Home se)", color: "bg-yellow-600" },
   sale: { label: "Sale", color: "bg-teal-600" },
   kaam: { label: "Aaj ke kaam", color: "bg-fuchsia-600" },
+  group: { label: "Group invite", color: "bg-emerald-600" },
 };
 const kindLabel = (k: string) => KIND[k]?.label ?? k;
 

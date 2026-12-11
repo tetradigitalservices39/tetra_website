@@ -15,7 +15,7 @@ export function WaLink({
   children,
 }: {
   href: string;
-  kind: "lead-manual" | "new-lead" | "renew-manual" | "delivery" | "sale" | "kaam";
+  kind: "lead-manual" | "new-lead" | "renew-manual" | "delivery" | "sale" | "kaam" | "group";
   phone: string;
   refId?: string;
   className?: string;
